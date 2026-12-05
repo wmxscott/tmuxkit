@@ -221,13 +221,20 @@ class Client:
 
         wait_for(still, timeout=10)
 
-    def screen(self) -> list[str]:
-        """The terminal's rows as drawn so far, once it has settled."""
+    def render(self) -> Screen:
+        """The terminal as drawn so far, once it has settled."""
         self.settle()
-        width, height = self.size
-        screen = Screen(width, height)
+        screen = Screen(*self.size)
         pyte.ByteStream(screen).feed(bytes(self.output))
-        return [line.rstrip() for line in screen.display]
+        return screen
+
+    def screen(self) -> list[str]:
+        return [line.rstrip() for line in self.render().display]
+
+    def row(self, number: int = 0) -> list[pyte.screens.Char]:
+        """One row's cells: each character with its colours and attributes."""
+        line = self.render().buffer[number]
+        return [line[column] for column in range(self.size[0])]
 
     def shows(self, text: str) -> bool:
         return bool(wait_for(lambda: text.encode() in self.output))

@@ -11,8 +11,11 @@ from tmuxkit import tmux
 ANY_KEY = None
 PREFIX = "@tmuxkit-"
 OWN_RECORDS = "@tmuxkit-last-"
+# Read with the switches, so the bar's guard can tell tmuxkit's formats from the user's.
+CURRENT = ("status-left", "status-right")
 
-# Every switch's value, and tmuxkit's own @tmuxkit-last-* records of what it set last time.
+# Every switch's value, tmuxkit's own @tmuxkit-last-* records of what it set last time, and the
+# CURRENT options' values.
 Settings = dict[str, str]
 
 
@@ -47,7 +50,8 @@ BY_NAME = {switch.name: switch for switch in SWITCHES}
 
 
 def read() -> tuple[Settings, list[str]]:
-    """Every switch's value, from one `show-options -g`, and the problems found."""
+    """Every switch's value and the CURRENT options, from one `show-options -g`, and the
+    problems found."""
     return resolve(parse(tmux.run("show-options", "-g")))
 
 
@@ -57,7 +61,7 @@ def resolve(options: Mapping[str, str]) -> tuple[Settings, list[str]]:
     for name, value in options.items():
         switch = BY_NAME.get(name)
         if switch is None:
-            if name.startswith(OWN_RECORDS):
+            if name.startswith(OWN_RECORDS) or name in CURRENT:
                 settings[name] = value
             else:
                 problems.append(f"{name} is not a switch")
@@ -69,11 +73,12 @@ def resolve(options: Mapping[str, str]) -> tuple[Settings, list[str]]:
 
 
 def parse(shown: str) -> dict[str, str]:
-    """The @tmuxkit-* options in `show-options` output, with tmux's quoting undone."""
+    """The @tmuxkit-* and CURRENT options in `show-options` output, with tmux's quoting
+    undone."""
     options = {}
     for entry in shown.splitlines():
         name, _, word = entry.partition(" ")
-        if name.startswith(PREFIX):
+        if name.startswith(PREFIX) or name in CURRENT:
             options[name] = decode(word)
     return options
 
