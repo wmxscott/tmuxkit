@@ -222,11 +222,11 @@ These are the user's `tmux.conf` options, unchanged:
 ### Stack P: switchboard starts itself through a stable path
 
 - **Base:** `main`
-- **Owns:** `src/switchboard/**`, `tests/**`, `contrib/switchboard.rb`
+- **Owns:** `src/switchboard/**`, `contrib/switchboard.rb`
 - **Independent of:** K, C (C1 changes only switchboard's README and CI)
 - **Depends on:** —
 
-This stack is in `wmxscott/switchboard`, and `Owns` is relative to that repo.
+This stack is in `wmxscott/switchboard`, and `Owns` is relative to that repo. It also changes switchboard's `tests/`, left out of `Owns` because the overlap check reads every glob against this repo, where `tests/**` is Stack K's.
 
 | Phase | Lands | Depends on |
 |---|---|---|
@@ -421,11 +421,11 @@ This stack is in `wmxscott/switchboard`, and `Owns` is relative to that repo.
 ### Stack C: the pieces' contracts
 
 - **Base:** `main`
-- **Owns:** `README.md`, `.github/workflows/**`
+- **Owns:** —
 - **Independent of:** P (it touches only switchboard's README and CI)
 - **Depends on:** K
 
-Each phase is in its piece's own repo, and `Owns` is relative to it. wkt's ruleset requires a review; the user's standing merge permission covers admin-merging these.
+Each phase is in its piece's own repo and changes only that repo's `README.md` and `.github/workflows/`. `Owns` is `—` because the overlap check reads every glob against this repo, where those paths are Stack K's; nothing here can collide with K. wkt's ruleset requires a review; the user's standing merge permission covers admin-merging these.
 
 | Phase | Lands | Depends on |
 |---|---|---|
