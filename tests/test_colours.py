@@ -184,8 +184,10 @@ def reference(request, tmp_path):
 
 
 def attach(request, server, theme) -> Client:
+    # Named, since automatic-rename shows whatever process tmux catches starting.
+    server("rename-window", "-t", "main:", "one")
+    server("new-window", "-d", "-t", "main:", "-n", "two", "cat")
     server("rename-session", "-t", "main", "tmuxkit/colours")
-    server("new-window", "-d", "cat")
     client = Client(server, theme)
     request.addfinalizer(client.close)
     return client
@@ -209,7 +211,7 @@ def test_the_bar_is_the_users_current_bar(scratch, reference, request, theme):
     ours = attach(request, scratch, theme)
     theirs = attach(request, reference, theme)
     drawn = cells(ours)
-    assert "tmuxkit/colours" in "".join(cell[0] for cell in drawn)
+    assert "tmuxkit/colours   1 one  2 two " in "".join(cell.data for cell in drawn)
     assert drawn[0][2] == CRUST[theme]
     assert drawn == cells(theirs, CRUST[theme])
 
