@@ -1,0 +1,40 @@
+# An example config for hotbar, the toolbar on prefix t. tmuxkit never writes hotbar's config:
+# copy this to ~/.config/hotbar/config.toml (or under $XDG_CONFIG_HOME), change it to the tools
+# you use, and run `hotbar check`. hotbar's README lists every setting.
+#
+# The icons are Nerd Font glyphs; any character works.
+
+# "auto" follows the terminal's light or dark mode, as tmuxkit's colours do.
+theme = "auto"
+
+# The tools, on the toolbar in this order. Each key opens its tool in a popup, in the folder of
+# the pane you were in.
+[[tools]]
+id = "lazygit"
+key = "g"
+title = "lazygit"
+command = ["lazygit"]
+icon = ""
+color = "green"
+width = "95%"
+height = "95%"
+
+[[tools]]
+id = "nvim"
+key = "n"
+title = "nvim"
+command = ["nvim"]
+icon = ""
+color = "teal"
+width = "95%"
+height = "95%"
+
+[[tools]]
+id = "btop"
+key = "b"
+title = "btop"
+command = ["btop"]
+icon = ""
+color = "peach"
+width = "90%"
+height = "90%"

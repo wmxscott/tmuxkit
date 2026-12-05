@@ -31,7 +31,7 @@ def test_each_key_is_bound_once():
 
 
 def test_the_vim_style_base_is_the_designs():
-    assert {(b.table, b.key) for b in keys.KEYS if b.switch is None} == {
+    assert {(b.table, b.key) for b in keys.KEYS if b.group == keys.VIM} == {
         *(("prefix", key) for key in ("c", "v", "s", "h", "j", "k", "l", "g", "R", "?")),
         *(("root", key) for key in ("C-h", "C-j", "C-k", "C-l")),
         *(("copy-mode-vi", key) for key in ("C-h", "C-j", "C-k", "C-l", "v", "C-v", "y")),
@@ -56,6 +56,8 @@ def test_the_recorded_defaults_are_the_plans():
         ("prefix", "D"): "choose-client -Z",
         ("prefix", "Tab"): floating + "switch-mode -kw",
         ("prefix", "BTab"): floating + "switch-mode -ks",
+        ("prefix", "w"): "choose-tree -Zw",
+        ("prefix", "t"): "clock-mode",
     }
     assert plan == keys.TMUX_DEFAULTS
 
@@ -104,9 +106,11 @@ def test_a_habit_off_without_a_tmux_default_is_unbound():
 
 
 def expected(settings) -> dict[tuple[str, str], str | None]:
+    """The table as bound on a scratch server, where no piece is installed to take its key."""
     return {
         (b.table, b.key): b.command
-        if b.switch is None or settings[b.switch] == "on"
+        if (b.switch is None or settings[b.switch] == "on")
+        and (b.table, b.key) not in keys.BOUND_BY_PIECE
         else keys.TMUX_DEFAULTS.get((b.table, b.key))
         for b in keys.KEYS
     }
@@ -119,9 +123,9 @@ def bound(server) -> dict[tuple[str, str], str | None]:
 
 @needs_tmux
 def test_the_recorded_defaults_are_tmuxs(server):
-    habits = {(b.table, b.key) for b in keys.KEYS if b.switch == HERDR}
-    fresh = {key: command for key, command in bound(server).items() if key in habits}
-    assert fresh == {key: keys.TMUX_DEFAULTS.get(key) for key in habits}
+    switched = {(b.table, b.key) for b in keys.KEYS if b.switch}
+    fresh = {key: command for key, command in bound(server).items() if key in switched}
+    assert fresh == {key: keys.TMUX_DEFAULTS.get(key) for key in switched}
 
 
 @needs_tmux

@@ -12,6 +12,7 @@ import os
 import pty
 import re
 import shlex
+import shutil
 import struct
 import subprocess
 import sys
@@ -26,6 +27,10 @@ import pyte
 import pytest
 
 SCRIPT = os.path.join(os.path.dirname(sys.executable), "tmuxkit")
+# What every server's PATH holds besides the checkout's tmuxkit and these system folders: none
+# of the pieces, so loading never runs the ones installed here unless a test adds them.
+TOOLS = ("tmux", "fzf")
+SYSTEM_PATH = ("/usr/bin", "/bin", "/usr/sbin", "/sbin")
 INIT = f"{shlex.quote(SCRIPT)} init"
 THEME_REPORTS = {"dark": b"\x1b[?997;1n", "light": b"\x1b[?997;2n"}
 
@@ -70,8 +75,17 @@ class Server:
         }
         for name in ("CONFIG", "DATA", "STATE"):
             self.env[f"XDG_{name}_HOME"] = str(tmp_path / name.lower())
-        self.env["PATH"] = os.pathsep.join((os.path.dirname(SCRIPT), self.env.get("PATH", "")))
+        self.bin = tmp_path / "bin"
+        self.bin.mkdir()
+        self.install(*TOOLS)
+        self.env["PATH"] = os.pathsep.join((os.path.dirname(SCRIPT), str(self.bin), *SYSTEM_PATH))
         self.socket: Path | None = None
+
+    def install(self, *names: str) -> None:
+        """Puts the commands on the server's PATH, as found on this machine's, where they are."""
+        for name in names:
+            if found := shutil.which(name):
+                (self.bin / name).symlink_to(found)
 
     def start(self, config: str | None = None) -> None:
         """Starts the server with one detached session, loading `config` as its tmux.conf."""

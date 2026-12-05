@@ -6,7 +6,7 @@ import argparse
 import sys
 from collections.abc import Sequence
 
-from tmuxkit import __version__, cheatsheet, loader
+from tmuxkit import __version__, cheatsheet, loader, scrollback
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -30,6 +30,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     keys.add_argument(
         "--colour", "--color", action="store_true", help="colour it even when not a terminal"
     )
+    shown = commands.add_parser(
+        "scrollback",
+        help="show a pane's scrollback in $EDITOR; prefix e runs it",
+        description="Show a pane's whole scrollback in $EDITOR, in a popup on a client, at its "
+        "last line of output.",
+    )
+    shown.add_argument("pane", help="the pane, as tmux names it, such as %%3")
+    shown.add_argument("client", help="the client to show the popup on")
     args = parser.parse_args(argv)
     if args.command == "init":
         return loader.init()
@@ -37,5 +45,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         colour = args.colour or sys.stdout.isatty()
         sys.stdout.write(cheatsheet.render(cheatsheet.settings(), colour))
         return 0
+    if args.command == "scrollback":
+        return scrollback.show(args.pane, args.client)
     parser.print_help()
     return 0
