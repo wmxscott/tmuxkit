@@ -55,10 +55,20 @@ def test_resuming_agents_adds_claudes_rule_to_the_sidebars():
     assert ("set", "-g", "@resurrect-processes", WITH_AGENTS) in commands
 
 
-def test_with_persist_off_no_plugins_load_and_the_options_are_unset():
+def test_with_persist_off_no_plugins_load_the_options_are_unset_and_resurrects_keys_go():
     for resume in ("on", "off"):
         settings = {**DEFAULTS, PERSIST: "off", RESUME: resume}
-        assert list(persistence.commands(settings)) == [("set", "-gu", name) for name in OPTIONS]
+        assert list(persistence.commands(settings)) == [
+            *(("set", "-gu", name) for name in OPTIONS),
+            *(
+                (
+                    "run-shell",
+                    f"tmux list-keys -T prefix {key} 2>/dev/null | grep -q resurrect"
+                    f" && tmux unbind-key -T prefix {key}; exit 0",
+                )
+                for key in ("C-s", "C-r")
+            ),
+        ]
 
 
 @pytest.mark.parametrize(
@@ -179,6 +189,31 @@ def test_with_persist_off_nothing_is_cloned_or_loaded(empty):
     assert options(empty) == dict.fromkeys(OPTIONS, "")
 
 
+RESURRECTS = {
+    "C-s": "/p/tmux-resurrect/scripts/save.sh",
+    "C-r": "/p/tmux-resurrect/scripts/restore.sh",
+}
+
+
+@needs_tmux
+def test_persist_off_unbinds_resurrects_keys(server):
+    for key, script in RESURRECTS.items():
+        server("bind-key", key, "run-shell", script)
+    server.load(starter(f"set -g {PERSIST} off"))
+    assert not set(RESURRECTS) & set(server.keys("prefix"))
+
+
+@needs_tmux
+def test_persist_off_keeps_the_users_own_c_s_and_c_r(server):
+    for key in RESURRECTS:
+        server("bind-key", key, "display-message", f"mine {key}")
+    server.load(starter(f"set -g {PERSIST} off"))
+    prefix = server.keys("prefix")
+    assert {key: prefix.get(key) for key in RESURRECTS} == {
+        key: f'display-message "mine {key}"' for key in RESURRECTS
+    }
+
+
 @needs_tmux
 def test_persist_off_after_on_unsets_the_options_and_loads_nothing_more(empty):
     empty.load(starter())
@@ -270,6 +305,8 @@ def test_a_users_status_right_gets_continuums_save_and_stays_theirs(persisting):
 @needs_tmux
 def test_persist_off_takes_continuums_save_out_of_tmuxkits_status_right(persisting):
     persisting.load(starter())
+    assert "resurrect" in persisting.keys("prefix")["C-s"]
     persisting.load(starter(f"set -g {PERSIST} off"))
     assert status_right(persisting) == colours.STATUS_RIGHT
     assert record(persisting) == colours.STATUS_RIGHT
+    assert not set(RESURRECTS) & set(persisting.keys("prefix"))

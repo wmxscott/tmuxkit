@@ -102,7 +102,8 @@ def init() -> int:
     try:
         settings, problems = switches.read()
         path = write(render(settings))
-        tmux.run("source-file", re.sub(r"([\\*?\[])", r"\\\1", str(path)))
+        # No timeout: on a first install, `tmuxkit plugins` clones inside it.
+        tmux.run("source-file", re.sub(r"([\\*?\[])", r"\\\1", str(path)), timeout=None)
         first_run(path.parent / "first-run")
     except Exception as err:
         problems.append(f"{err}; run tmuxkit doctor")

@@ -37,9 +37,23 @@ def options(settings: Settings) -> list[tuple[str, str]]:
 OWNED = [name for name, _ in options({RESUME_AGENTS: "off"})]
 
 
+# resurrect's save and restore; tmux binds neither.
+KEYS = ("C-s", "C-r")
+
+
+def unbind_if_resurrects(key: str) -> Command:
+    """Unbinds `key` only while it runs one of resurrect's scripts, so a user's own stays."""
+    unbind = f"tmux unbind-key -T prefix {key}"
+    return (
+        "run-shell",
+        f"tmux list-keys -T prefix {key} 2>/dev/null | grep -q resurrect && {unbind}; exit 0",
+    )
+
+
 def commands(settings: Settings) -> Iterable[Command]:
     if settings[PERSIST] != "on":
         yield from (("set", "-gu", name) for name in OWNED)
+        yield from (unbind_if_resurrects(key) for key in KEYS)
         return
     yield from (("set", "-g", name, value) for name, value in options(settings))
     yield ("run-shell", "tmuxkit plugins")

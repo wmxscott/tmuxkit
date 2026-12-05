@@ -14,9 +14,9 @@ CALL = re.compile(r"(?<!command -v )\b(switchboard|hotbar|wkt)\b((?: [-\w#:][-\w
 
 def rendered_calls() -> set[str]:
     lines = loader.render(DEFAULTS).splitlines()
-    text = "\n".join(
-        line for line in lines if not line.startswith(("#", "set -g @resurrect-processes"))
-    )
+    text = "\n".join(line for line in lines if not line.startswith("#"))
+    # A resurrect process rule is "<what to match>-><command>"; only the command is a call.
+    text = re.sub(r'"~?[^"]*->', '"', text)
     return {found[0] for found in CALL.finditer(text)}
 
 
@@ -31,6 +31,7 @@ def test_the_contract_is_the_plans():
         "switchboard": (
             "switchboard",
             "switchboard sidebar --toggle <pane>",
+            "switchboard sidebar",
             "switchboard seen <session>",
             "switchboard refresh",
             "switchboard --version",
