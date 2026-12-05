@@ -29,9 +29,14 @@ def run(*args: str) -> str:
     return result.stdout
 
 
+class Raw(str):
+    """Text already in tmux's syntax, such as a command as `list-keys` shows it, which `line`
+    writes as it is."""
+
+
 def quote(arg: str) -> str:
     """`arg` as one word of a tmux config file, taken literally."""
-    if _BARE.fullmatch(arg):
+    if isinstance(arg, Raw) or _BARE.fullmatch(arg):
         return arg
     return "'" + arg.replace("'", "'\"'\"'") + "'"
 
