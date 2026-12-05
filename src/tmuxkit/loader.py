@@ -11,7 +11,7 @@ import tempfile
 from collections.abc import Callable, Iterable
 from pathlib import Path
 
-from tmuxkit import __version__, keys, switches, tmux
+from tmuxkit import __version__, colours, keys, switches, tmux
 from tmuxkit.switches import Settings
 from tmuxkit.tmux import Command
 
@@ -47,7 +47,11 @@ def core_options(settings: Settings) -> Iterable[Command]:
 
 
 # In load order: core options, keys, colours and the bar, the pieces, persistence, hotbar last.
-SECTIONS: list[Section] = [("core options", core_options), ("keys", keys.commands)]
+SECTIONS: list[Section] = [
+    ("core options", core_options),
+    ("keys", keys.commands),
+    ("colours and the bar", colours.commands),
+]
 
 
 class LoadError(Exception):

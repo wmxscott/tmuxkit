@@ -6,7 +6,7 @@ import pytest
 from scratch import needs_tmux
 
 from tmuxkit import switches
-from tmuxkit.switches import ANY_KEY, decode, is_key, parse, resolve
+from tmuxkit.switches import ANY_KEY, CURRENT, decode, is_key, parse, resolve
 
 DEFAULTS = {
     "@tmuxkit-prefix": "C-a",
@@ -121,7 +121,7 @@ def test_decode_undoes_tmuxs_quoting(shown, value):
 
 @needs_tmux
 def test_parse_reads_back_what_tmux_shows(server):
-    expected = {}
+    expected = {name: server.option("-g", name) for name in CURRENT}
     for number, value in enumerate(AWKWARD):
         server("set-option", "-g", f"@tmuxkit-v{number}", value)
         expected[f"@tmuxkit-v{number}"] = value
