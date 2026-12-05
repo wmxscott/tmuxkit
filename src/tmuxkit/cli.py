@@ -6,7 +6,7 @@ import argparse
 import sys
 from collections.abc import Sequence
 
-from tmuxkit import __version__, cheatsheet, loader, plugins, scrollback
+from tmuxkit import __version__, cheatsheet, loader, plugins, scrollback, starter
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -16,6 +16,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     parser.add_argument("-V", "--version", action="version", version=f"%(prog)s {__version__}")
     commands = parser.add_subparsers(dest="command", metavar="<command>")
+    commands.add_parser(
+        "setup",
+        help="write the starter tmux.conf that loads tmuxkit, once",
+        description="Write $XDG_CONFIG_HOME/tmux/tmux.conf (~/.config/tmux/tmux.conf): the "
+        "switches, commented out at their defaults, then the load line. A file there already "
+        "is moved aside first, unless it loads tmuxkit, when it is left alone.",
+    )
     commands.add_parser(
         "init",
         help='load tmuxkit; tmux.conf runs it: run-shell "tmuxkit init"',
@@ -45,6 +52,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         "are missing, into $TMUX_PLUGIN_DIR or $XDG_DATA_HOME/tmux/plugins, then load them.",
     )
     args = parser.parse_args(argv)
+    if args.command == "setup":
+        return starter.setup()
     if args.command == "init":
         return loader.init()
     if args.command == "keys":
