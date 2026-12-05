@@ -9,7 +9,7 @@ from scratch import needs_tmux
 from test_switches import AWKWARD, DEFAULTS
 
 from tmuxkit import __version__, loader
-from tmuxkit.tmux import line, quote
+from tmuxkit.tmux import Raw, line, quote
 
 USERS_CORE_OPTIONS = """\
 set -g default-terminal "tmux-256color"
@@ -53,7 +53,7 @@ def test_render_heads_the_file_then_writes_each_section_under_its_title(monkeypa
 
 def test_render_writes_the_core_options_as_the_user_does():
     rendered = loader.render(DEFAULTS)
-    body = rendered.split("# core options\n", 1)[1]
+    body = rendered.split("# core options\n", 1)[1].split("\n# keys\n", 1)[0]
     assert body == USERS_CORE_OPTIONS.replace('"', "")
 
 
@@ -81,6 +81,10 @@ def test_quote(arg, word):
 
 def test_line_quotes_each_word():
     assert line(("set", "-g", "@x", "a;b")) == "set -g @x 'a;b'"
+
+
+def test_line_writes_tmux_syntax_as_it_is():
+    assert line(("bind-key", "x", Raw('a "b" \\; c'))) == 'bind-key x a "b" \\; c'
 
 
 @needs_tmux

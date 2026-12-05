@@ -168,8 +168,12 @@ These are the user's `tmux.conf` options, unchanged:
   | `r` | `refresh-client` |
   | `T` | `command-prompt -I "#T" { select-pane -T "%%" }` |
   | `D` | `choose-client -Z` |
-  | `Tab`, `BTab` | the floating-pane commands |
-  | `X`, `M-k` | unbound |
+  | `Tab` | `new-pane -E -X 0 -Y 0 -x "75%" -y "30%" \; move-pane -P bottom-centre \; switch-mode -kw` |
+  | `BTab` | the same, ending `switch-mode -ks` |
+  | `X`, `M-k`, the `resize` table | unbound |
+
+- **`prefix R`** sources each file in tmux's comma-separated `#{config_files}`, so it reloads whatever tmux started with and `init` runs again (K3).
+- **The prefix** is recorded in `@tmuxkit-last-prefix`, so a changed prefix unbinds the old one; `C-b` is unbound unless it is the prefix (K3).
 
 - **`prefix ?`:**
   - a popup running `tmuxkit keys`: the table grouped by section, coloured, scrollable, closed with `q` or Esc;

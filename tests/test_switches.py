@@ -79,8 +79,9 @@ def test_problems_come_in_the_order_tmux_lists_the_options():
     ]
 
 
-def test_tmuxkits_own_records_are_not_switches():
-    assert resolve({"@tmuxkit-last-status-left": "x"}) == (DEFAULTS, [])
+def test_tmuxkits_own_records_are_kept_and_are_not_switches():
+    record = {"@tmuxkit-last-status-left": "x"}
+    assert resolve(record) == ({**DEFAULTS, **record}, [])
 
 
 def test_parse_keeps_only_tmuxkit_options_and_decodes_them():

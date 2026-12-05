@@ -12,6 +12,7 @@ ANY_KEY = None
 PREFIX = "@tmuxkit-"
 OWN_RECORDS = "@tmuxkit-last-"
 
+# Every switch's value, and tmuxkit's own @tmuxkit-last-* records of what it set last time.
 Settings = dict[str, str]
 
 
@@ -56,7 +57,9 @@ def resolve(options: Mapping[str, str]) -> tuple[Settings, list[str]]:
     for name, value in options.items():
         switch = BY_NAME.get(name)
         if switch is None:
-            if not name.startswith(OWN_RECORDS):
+            if name.startswith(OWN_RECORDS):
+                settings[name] = value
+            else:
                 problems.append(f"{name} is not a switch")
         elif switch.allows(value):
             settings[name] = value
