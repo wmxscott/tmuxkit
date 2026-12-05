@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | in progress · next: K2 (P1 in review) |
+| **Status** | in progress · next: K3 |
 | **Updated** | 2026-12-04 |
 | **Tracker** | — |
 | **Related** | [design, approved 2026-12-04](../superpowers/specs/2026-12-04-tmuxkit-design.md); the pieces: [switchboard](https://github.com/wmxscott/switchboard), [hotbar](https://github.com/wmxscott/hotbar), [wkt](https://github.com/wmxscott/wkt); the user's current config in `wmxscott/dotfiles` `stow/tmux/` |
@@ -507,3 +507,5 @@ There's no advisor tool in this session, so here is the strongest case against t
 
 - 2026-12-04: repo created and bootstrapped with `gh-harden` (CODEOWNERS `5442426`); plan written from the approved design.
 - 2026-12-04: K1 landed as #2; gh-harden re-run to require the five CI checks.
+- 2026-12-04: P1 landed as switchboard#40, released as switchboard 1.7.0 (tap#30).
+- 2026-12-04: K2 landed as #3.
