@@ -148,3 +148,18 @@ def test_a_good_switch_shows_no_message(server, client, switch):
     assert core(server) == CORE
     client.settle()
     assert b"tmuxkit:" not in client.output
+
+
+def test_init_waits_for_source_file_however_long_a_first_clone_takes(monkeypatch, tmp_path):
+    calls = []
+
+    def run(*args, timeout=30):
+        calls.append((args[0], timeout))
+        return ""
+
+    monkeypatch.setattr(loader.tmux, "run", run)
+    monkeypatch.setattr(loader.switches, "read", lambda: (dict(DEFAULTS), []))
+    monkeypatch.setenv("TMUX", "/nonexistent,1,0")
+    monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path))
+    assert loader.init() == 0
+    assert ("source-file", None) in calls

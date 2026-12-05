@@ -22,9 +22,12 @@ import time
 import uuid
 from collections.abc import Callable
 from pathlib import Path
+from typing import NamedTuple
 
 import pyte
 import pytest
+
+from tmuxkit import persistence
 
 SCRIPT = os.path.join(os.path.dirname(sys.executable), "tmuxkit")
 # What every server's PATH holds besides the checkout's tmuxkit and these system folders: none
@@ -55,6 +58,56 @@ def wait_for(found: Callable[[], object], timeout: float = 5) -> object:
     return value
 
 
+class Plugins(NamedTuple):
+    # Repositories that git clones in place of GitHub's, by the same names.
+    sources: Path
+    # The plugin folder, as TMUX_PLUGIN_DIR.
+    folder: Path
+
+
+def git(*args: str, cwd: Path | None = None) -> subprocess.CompletedProcess[str]:
+    """Runs git without the user's config, so neither their URL rewrites nor their signing apply."""
+    return subprocess.run(
+        ["git", *args],
+        cwd=cwd,
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        timeout=120,
+        env={
+            **{k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "XDG_"))},
+            "HOME": "/nonexistent",
+            "GIT_CONFIG_NOSYSTEM": "1",
+        },
+    )
+
+
+def stub_plugins(base: Path) -> Plugins:
+    """Stand-ins for resurrect and continuum, already cloned at their pinned tags, whose *.tmux
+    only adds its name to ~/loaded."""
+    sources, folder = base / "sources", base / "plugins"
+    for repo, tag in persistence.PLUGINS:
+        name = repo.partition("/")[2]
+        source = sources / name
+        source.mkdir(parents=True)
+        script = source / f"{name}.tmux"
+        script.write_text(f'#!/bin/sh\necho {name} >>"$HOME/loaded"\n', encoding="utf-8")
+        script.chmod(0o755)
+        identity = ("-c", "user.name=tmuxkit", "-c", "user.email=tmuxkit@example.invalid")
+        for args in (
+            ("init", "-q"),
+            ("add", "."),
+            (*identity, "-c", "commit.gpgsign=false", "commit", "-qm", tag),
+            ("tag", tag),
+        ):
+            assert git(*args, cwd=source).returncode == 0
+        clone = git(
+            "clone", "-q", "--depth", "1", "--branch", tag, source.as_uri(), str(folder / name)
+        )
+        assert clone.returncode == 0, clone.stderr
+    return Plugins(sources, folder)
+
+
 class Server:
     """A tmux server on its own socket. `start` runs it; `kill` stops it and is safe to call
     whether or not `start` got that far."""
@@ -71,10 +124,14 @@ class Server:
         self.env = {
             name: value
             for name, value in os.environ.items()
-            if name != "TMUX" and not name.startswith(("FZF_", "XDG_"))
+            if name != "TMUX" and not name.startswith(("FZF_", "XDG_", "GIT_"))
         }
         for name in ("CONFIG", "DATA", "STATE"):
             self.env[f"XDG_{name}_HOME"] = str(tmp_path / name.lower())
+        # resurrect and continuum read and write under HOME, never the user's.
+        self.env["HOME"] = str(tmp_path / "home")
+        (tmp_path / "home").mkdir()
+        self.use(Plugins(tmp_path / "no-plugins", tmp_path / "plugins"))
         self.bin = tmp_path / "bin"
         self.bin.mkdir()
         self.install(*TOOLS)
@@ -86,6 +143,15 @@ class Server:
         for name in names:
             if found := shutil.which(name):
                 (self.bin / name).symlink_to(found)
+
+    def use(self, plugins: Plugins) -> None:
+        """Loads the plugins from `plugins.folder`, and clones any missing from
+        `plugins.sources`, never GitHub. Set before `start`: tmux's jobs keep the env it started
+        with."""
+        self.env["TMUX_PLUGIN_DIR"] = str(plugins.folder)
+        self.env["GIT_CONFIG_COUNT"] = "1"
+        self.env["GIT_CONFIG_KEY_0"] = f"url.{plugins.sources.as_uri()}/.insteadOf"
+        self.env["GIT_CONFIG_VALUE_0"] = "https://github.com/tmux-plugins/"
 
     def start(self, config: str | None = None) -> None:
         """Starts the server with one detached session, loading `config` as its tmux.conf."""

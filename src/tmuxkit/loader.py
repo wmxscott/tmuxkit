@@ -11,7 +11,7 @@ import tempfile
 from collections.abc import Callable, Iterable
 from pathlib import Path
 
-from tmuxkit import __version__, colours, keys, pieces, switches, tmux
+from tmuxkit import __version__, colours, keys, persistence, pieces, switches, tmux
 from tmuxkit.switches import Settings
 from tmuxkit.tmux import Command
 
@@ -52,6 +52,7 @@ SECTIONS: list[Section] = [
     ("keys", keys.commands),
     ("colours and the bar", colours.commands),
     ("the pieces", pieces.commands),
+    ("persistence", persistence.commands),
     ("hotbar", pieces.hotbar),
 ]
 
@@ -101,7 +102,8 @@ def init() -> int:
     try:
         settings, problems = switches.read()
         path = write(render(settings))
-        tmux.run("source-file", re.sub(r"([\\*?\[])", r"\\\1", str(path)))
+        # No timeout: on a first install, `tmuxkit plugins` clones inside it.
+        tmux.run("source-file", re.sub(r"([\\*?\[])", r"\\\1", str(path)), timeout=None)
         first_run(path.parent / "first-run")
     except Exception as err:
         problems.append(f"{err}; run tmuxkit doctor")

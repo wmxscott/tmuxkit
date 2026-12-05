@@ -24,6 +24,8 @@ PIECES = (
         (
             "switchboard",
             "switchboard sidebar --toggle <pane>",
+            # resurrect relaunches a saved sidebar with it.
+            "switchboard sidebar",
             "switchboard seen <session>",
             "switchboard refresh",
             "switchboard --version",
