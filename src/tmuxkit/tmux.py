@@ -14,7 +14,7 @@ class TmuxError(Exception):
     pass
 
 
-def run(*args: str) -> str:
+def run(*args: str, timeout: float | None = 30) -> str:
     """Runs one tmux command against the server in $TMUX, and gives its output."""
     argv = [arg[:-1] + "\\;" if arg.endswith(";") else arg for arg in args]
     result = subprocess.run(
@@ -22,7 +22,7 @@ def run(*args: str) -> str:
         stdin=subprocess.DEVNULL,
         capture_output=True,
         text=True,
-        timeout=30,
+        timeout=timeout,
     )
     if result.returncode:
         raise TmuxError(result.stderr.strip() or f"tmux {args[0]} failed")

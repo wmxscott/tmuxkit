@@ -9,6 +9,9 @@ from tmuxkit.switches import Settings
 from tmuxkit.tmux import Command, Raw
 
 HERDR = "@tmuxkit-herdr-keys"
+SIDEBAR = "@tmuxkit-sidebar"
+HOTBAR = "@tmuxkit-hotbar"
+WKT = "@tmuxkit-wkt"
 LAST_PREFIX = "@tmuxkit-last-prefix"
 
 
@@ -24,6 +27,7 @@ class Binding(NamedTuple):
 
 VIM = "vim-style"
 HABITS = "Herdr habits"
+PIECES = "the pieces"
 IS_VIM = '"#{m/ri:^g?(view|n?vim?)(diff)?$|^fzf$,#{pane_current_command}}"'
 HERE = '-c "#{pane_current_path}"'
 RELOAD = (
@@ -47,6 +51,15 @@ POPUP = (
 )
 DIRECTIONS = (("h", "L", "left", "5"), ("j", "D", "down", "3"), ("k", "U", "up", "3"))
 DIRECTIONS += (("l", "R", "right", "5"),)
+POPUP_HERE = 'display-popup -E -d "#{pane_current_path}"'
+PICKER = (
+    'if-shell "command -v switchboard"'
+    f' {{ {POPUP_HERE} -h "80%" -w "90%" switchboard }} {{ choose-tree -Zs }}'
+)
+SIDEBAR_TOGGLE = (
+    'if-shell "command -v switchboard" { run-shell "switchboard sidebar --toggle #{pane_id}" }'
+)
+WORKTREES = f'if-shell "command -v wkt" {{ {POPUP_HERE} -h "75%" -w "80%" "wkt --tmux" }}'
 
 KEYS: tuple[Binding, ...] = (
     Binding("c", f"new-window {HERE}", "new window in this folder", VIM),
@@ -104,9 +117,22 @@ KEYS: tuple[Binding, ...] = (
     Binding("Tab", "select-pane -t :.+", "next pane", HABITS, HERDR),
     Binding("BTab", "select-pane -t :.-", "previous pane", HABITS, HERDR),
     Binding("M-k", CLEAR, "clear the screen and scrollback", HABITS, HERDR, table="root"),
+    Binding("w", PICKER, "sessions by repo, with each agent's state", PIECES, SIDEBAR),
+    Binding("b", SIDEBAR_TOGGLE, "the sessions in a sidebar; again to close it", PIECES, SIDEBAR),
+    Binding("W", WORKTREES, "this repo's worktrees", PIECES, WKT),
+    Binding("t", "switch-client -T hotbar", "the toolbar", PIECES, HOTBAR),
+    Binding(
+        "e",
+        'run-shell -b "tmuxkit scrollback #{pane_id} #{client_name}"',
+        "this pane's scrollback in $EDITOR",
+        PIECES,
+    ),
 )
+# hotbar binds its key itself, from its own config, so a bad config there leaves the last good
+# toolbar on it. tmuxkit only gives the key back to tmux when the piece is off.
+BOUND_BY_PIECE = {("prefix", "t")}
 
-# tmux 3.8's own bindings for the habits, from `tmux -f /dev/null list-keys`. A habit not
+# tmux 3.8's own bindings for the switched keys, from `tmux -f /dev/null list-keys`. A key not
 # here has none, and is unbound when off.
 FLOATING = 'new-pane -E -X 0 -Y 0 -x "75%" -y "30%" \\; move-pane -P bottom-centre \\; '
 TMUX_DEFAULTS = {
@@ -117,6 +143,8 @@ TMUX_DEFAULTS = {
     ("prefix", "D"): "choose-client -Z",
     ("prefix", "Tab"): FLOATING + "switch-mode -kw",
     ("prefix", "BTab"): FLOATING + "switch-mode -ks",
+    ("prefix", "w"): "choose-tree -Zw",
+    ("prefix", "t"): "clock-mode",
 }
 
 
@@ -136,6 +164,8 @@ def commands(settings: Settings) -> Iterable[Command]:
         command = binding.command
         if binding.switch and settings[binding.switch] != "on":
             command = TMUX_DEFAULTS.get((binding.table, binding.key))
+        elif (binding.table, binding.key) in BOUND_BY_PIECE:
+            continue
         if command is None:
             yield ("unbind-key", "-q", "-T", binding.table, binding.key)
         else:
