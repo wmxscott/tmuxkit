@@ -50,3 +50,15 @@ def test_an_unknown_argument_is_a_usage_error():
     result = run("--bogus")
     assert (result.returncode, result.stdout) == (2, "")
     assert result.stderr.startswith("usage: tmuxkit")
+
+
+def test_init_outside_tmux_says_where_it_belongs(tmp_path):
+    env = {name: value for name, value in os.environ.items() if name != "TMUX"}
+    env["TMUX_TMPDIR"] = str(tmp_path)
+    result = subprocess.run(
+        [SCRIPT, "init"], stdin=subprocess.DEVNULL, capture_output=True, text=True, env=env
+    )
+    assert (result.returncode, result.stdout) == (1, "")
+    assert (
+        result.stderr == 'tmuxkit init runs inside tmux, from tmux.conf: run-shell "tmuxkit init"\n'
+    )
