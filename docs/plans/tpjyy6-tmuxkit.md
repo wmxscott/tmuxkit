@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Status** | in progress · next: K6 |
-| **Updated** | 2026-12-04 |
+| **Status** | in progress · next: K7 |
+| **Updated** | 2026-12-05 |
 | **Tracker** | — |
 | **Related** | [design, approved 2026-12-04](../superpowers/specs/2026-12-04-tmuxkit-design.md); the pieces: [switchboard](https://github.com/wmxscott/switchboard), [hotbar](https://github.com/wmxscott/hotbar), [wkt](https://github.com/wmxscott/wkt); the user's current config in `wmxscott/dotfiles` `stow/tmux/` |
 
@@ -516,3 +516,4 @@ There's no advisor tool in this session, so here is the strongest case against t
 - 2026-12-04: K3 landed as #4.
 - 2026-12-04: K4 landed as #5.
 - 2026-12-04: K5 landed as #6.
+- 2026-12-05: K6 landed as #7.
