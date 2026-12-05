@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | in progress · next: K7 |
+| **Status** | in progress · next: K8 |
 | **Updated** | 2026-12-05 |
 | **Tracker** | — |
 | **Related** | [design, approved 2026-12-04](../superpowers/specs/2026-12-04-tmuxkit-design.md); the pieces: [switchboard](https://github.com/wmxscott/switchboard), [hotbar](https://github.com/wmxscott/hotbar), [wkt](https://github.com/wmxscott/wkt); the user's current config in `wmxscott/dotfiles` `stow/tmux/` |
@@ -191,7 +191,7 @@ These are the user's `tmux.conf` options, unchanged:
 - **`e`:** `tmuxkit scrollback <pane> <client>`, which is `scrollback.sh`'s behaviour.
 - Each piece's lines are wrapped so a missing piece is skipped silently (`command -v`), and `doctor` reports it.
 - **The contract list** (S5) is the set of piece commands these lines call. It lives in `contract.py`, and `selftest` checks it:
-  - `switchboard` (the picker), `switchboard sidebar --toggle <pane>`, `switchboard seen <session>`, `switchboard refresh`, `switchboard --version`;
+  - `switchboard` (the picker), `switchboard sidebar --toggle <pane>`, `switchboard sidebar` (resurrect relaunches a saved sidebar with it), `switchboard seen <session>`, `switchboard refresh`, `switchboard --version`;
   - `hotbar init`, `hotbar --version`;
   - `wkt --tmux`, `wkt --version`.
 
@@ -517,3 +517,4 @@ There's no advisor tool in this session, so here is the strongest case against t
 - 2026-12-04: K4 landed as #5.
 - 2026-12-04: K5 landed as #6.
 - 2026-12-05: K6 landed as #7.
+- 2026-12-05: K7 landed as #8; `switchboard sidebar` added to the contract (resurrect relaunches it).

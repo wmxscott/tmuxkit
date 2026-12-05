@@ -24,6 +24,8 @@ class Switch:
     name: str
     values: tuple[str, ...] | None
     default: str
+    # What it does, on its line of the starter file.
+    description: str
 
     def allows(self, value: str) -> bool:
         return is_key(value) if self.values is ANY_KEY else value in self.values
@@ -37,14 +39,44 @@ class Switch:
 
 ON_OFF = ("on", "off")
 SWITCHES = (
-    Switch("@tmuxkit-prefix", ANY_KEY, "C-a"),
-    Switch("@tmuxkit-herdr-keys", ON_OFF, "on"),
-    Switch("@tmuxkit-colours", ("auto", "dark", "light", "off"), "auto"),
-    Switch("@tmuxkit-sidebar", ON_OFF, "on"),
-    Switch("@tmuxkit-hotbar", ON_OFF, "on"),
-    Switch("@tmuxkit-wkt", ON_OFF, "on"),
-    Switch("@tmuxkit-persist", ON_OFF, "on"),
-    Switch("@tmuxkit-resume-agents", ON_OFF, "off"),
+    Switch(
+        "@tmuxkit-prefix",
+        ANY_KEY,
+        "C-a",
+        "The prefix key; C-b is unbound, and a second press of the prefix sends it",
+    ),
+    Switch(
+        "@tmuxkit-herdr-keys",
+        ON_OFF,
+        "on",
+        "Herdr's keys: q x r T X D Tab BTab, and M-k with no prefix",
+    ),
+    Switch(
+        "@tmuxkit-colours",
+        ("auto", "dark", "light", "off"),
+        "auto",
+        "Colours and bar: auto follows the terminal, off keeps yours",
+    ),
+    Switch(
+        "@tmuxkit-sidebar",
+        ON_OFF,
+        "on",
+        "switchboard's sidebar on prefix b, its picker on prefix w, and its hooks",
+    ),
+    Switch("@tmuxkit-hotbar", ON_OFF, "on", "hotbar's toolbar, on prefix t"),
+    Switch("@tmuxkit-wkt", ON_OFF, "on", "wkt's worktree sessions, on prefix W"),
+    Switch(
+        "@tmuxkit-persist",
+        ON_OFF,
+        "on",
+        "Save and restore sessions with tmux-resurrect and tmux-continuum",
+    ),
+    Switch(
+        "@tmuxkit-resume-agents",
+        ON_OFF,
+        "off",
+        "Restart Claude Code with --continue when sessions are restored",
+    ),
 )
 BY_NAME = {switch.name: switch for switch in SWITCHES}
 
