@@ -59,6 +59,10 @@ class Server:
         self.home = tmp_path
         self.state = tmp_path / "state" / "tmuxkit" / "tmuxkit.conf"
         self.starter = tmp_path / "tmux.conf"
+        # Tests start as a returning user; the first-run tests remove it.
+        self.first_run = self.state.parent / "first-run"
+        self.first_run.parent.mkdir(parents=True)
+        self.first_run.touch()
         self.env = {
             name: value
             for name, value in os.environ.items()
@@ -66,6 +70,7 @@ class Server:
         }
         for name in ("CONFIG", "DATA", "STATE"):
             self.env[f"XDG_{name}_HOME"] = str(tmp_path / name.lower())
+        self.env["PATH"] = os.pathsep.join((os.path.dirname(SCRIPT), self.env.get("PATH", "")))
         self.socket: Path | None = None
 
     def start(self, config: str | None = None) -> None:

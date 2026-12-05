@@ -32,7 +32,7 @@ def test_each_key_is_bound_once():
 
 def test_the_vim_style_base_is_the_designs():
     assert {(b.table, b.key) for b in keys.KEYS if b.switch is None} == {
-        *(("prefix", key) for key in ("c", "v", "s", "h", "j", "k", "l", "g", "R")),
+        *(("prefix", key) for key in ("c", "v", "s", "h", "j", "k", "l", "g", "R", "?")),
         *(("root", key) for key in ("C-h", "C-j", "C-k", "C-l")),
         *(("copy-mode-vi", key) for key in ("C-h", "C-j", "C-k", "C-l", "v", "C-v", "y")),
     }

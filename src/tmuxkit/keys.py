@@ -40,6 +40,11 @@ CLOSE_PANE = (
     'if-shell -F "#{&&:#{==:#{window_panes},1},#{==:#{session_windows},1}}"'
     ' { confirm-before -p "Close the session\'s last pane? (y/n)" kill-pane } { kill-pane }'
 )
+# Valid as tmux words and as sh words, so the first-run popup can pass it through a shell.
+POPUP = (
+    '-E -h "80%" -w "80%"'
+    ' "tmuxkit keys --colour | fzf --ansi --no-input --layout=reverse --bind q:abort,j:down,k:up"'
+)
 DIRECTIONS = (("h", "L", "left", "5"), ("j", "D", "down", "3"), ("k", "U", "up", "3"))
 DIRECTIONS += (("l", "R", "right", "5"),)
 
@@ -69,6 +74,7 @@ KEYS: tuple[Binding, ...] = (
     Binding("y", "send-keys -X copy-selection-and-cancel", "copy", VIM, table="copy-mode-vi"),
     Binding("g", "choose-tree -Z", "every session's windows and panes", VIM),
     Binding("R", RELOAD, "reload the config", VIM),
+    Binding("?", f"display-popup {POPUP}", "these keys", VIM),
     Binding("q", "detach-client", "detach", HABITS, HERDR),
     Binding("x", CLOSE_PANE, "close the pane, asking only for the session's last", HABITS, HERDR),
     Binding("r", "switch-client -T resize", "resize mode", HABITS, HERDR),

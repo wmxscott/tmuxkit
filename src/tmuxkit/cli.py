@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import argparse
+import sys
 from collections.abc import Sequence
 
-from tmuxkit import __version__, loader
+from tmuxkit import __version__, cheatsheet, loader
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -21,8 +22,20 @@ def main(argv: Sequence[str] | None = None) -> int:
         description="Load tmuxkit into the tmux server it runs inside, as the @tmuxkit-* "
         "switches set above it in tmux.conf say.",
     )
+    keys = commands.add_parser(
+        "keys",
+        help="print tmuxkit's keys, as prefix ? shows them",
+        description="Print the keys tmuxkit binds, as the switches leave them.",
+    )
+    keys.add_argument(
+        "--colour", "--color", action="store_true", help="colour it even when not a terminal"
+    )
     args = parser.parse_args(argv)
     if args.command == "init":
         return loader.init()
+    if args.command == "keys":
+        colour = args.colour or sys.stdout.isatty()
+        sys.stdout.write(cheatsheet.render(cheatsheet.settings(), colour))
+        return 0
     parser.print_help()
     return 0

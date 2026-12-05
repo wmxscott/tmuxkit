@@ -5,6 +5,7 @@ from __future__ import annotations
 import contextlib
 import os
 import re
+import shlex
 import sys
 import tempfile
 from collections.abc import Callable, Iterable
@@ -95,6 +96,7 @@ def init() -> int:
         settings, problems = switches.read()
         path = write(render(settings))
         tmux.run("source-file", re.sub(r"([\\*?\[])", r"\\\1", str(path)))
+        first_run(path.parent / "first-run")
     except Exception as err:
         problems.append(f"{err}; run tmuxkit doctor")
     if problems:
@@ -103,18 +105,42 @@ def init() -> int:
     return 0
 
 
+FIRST_RUN_HOOK = "client-session-changed[98]"
+
+
+def first_run(marker: Path) -> None:
+    """Opens the cheatsheet once, on the first load: on an attached client, else on the first
+    to attach. A background job opens it, so the popup holds up nothing while it is open."""
+    if marker.exists():
+        return
+    if attached := clients():
+        tmux.run("run-shell", "-b", popup(shlex.quote(attached[0])))
+    else:
+        show = f"set-hook -gu {FIRST_RUN_HOOK} ; run-shell -b {tmux.quote(popup('#{client_name}'))}"
+        tmux.run("set-hook", "-g", FIRST_RUN_HOOK, show)
+    marker.touch()
+
+
+def popup(client: str) -> str:
+    return f"tmux display-popup -c {client} {keys.POPUP}"
+
+
 MESSAGE_HOOK = "client-session-changed[99]"
 
 
 def say(text: str) -> None:
     """Shows `text` as a tmux message. While tmux starts, no client is attached yet and a
     run-shell job's output is dropped, so the first client to arrive shows it instead."""
-    try:
-        attached = tmux.run("list-clients", "-F", "x").strip()
-    except tmux.TmuxError:
-        attached = ""
-    if attached:
+    if clients():
         tmux.run("display-message", "-l", text)
         return
     show = f"display-message -l {tmux.quote(text)} ; set-hook -gu {MESSAGE_HOOK}"
     tmux.run("set-hook", "-g", MESSAGE_HOOK, show)
+
+
+def clients() -> list[str]:
+    """The attached clients' names. While tmux starts, it has no session, and none."""
+    try:
+        return tmux.run("list-clients", "-F", "#{client_name}").splitlines()
+    except tmux.TmuxError:
+        return []
