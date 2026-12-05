@@ -6,7 +6,7 @@ import argparse
 import sys
 from collections.abc import Sequence
 
-from tmuxkit import __version__, cheatsheet, loader, scrollback
+from tmuxkit import __version__, cheatsheet, loader, plugins, scrollback
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -38,6 +38,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     shown.add_argument("pane", help="the pane, as tmux names it, such as %%3")
     shown.add_argument("client", help="the client to show the popup on")
+    commands.add_parser(
+        "plugins",
+        help="install and load tmux-resurrect and tmux-continuum; tmuxkit init runs it",
+        description="Clone tmux-resurrect and tmux-continuum at their pinned tags where they "
+        "are missing, into $TMUX_PLUGIN_DIR or $XDG_DATA_HOME/tmux/plugins, then load them.",
+    )
     args = parser.parse_args(argv)
     if args.command == "init":
         return loader.init()
@@ -45,6 +51,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         colour = args.colour or sys.stdout.isatty()
         sys.stdout.write(cheatsheet.render(cheatsheet.settings(), colour))
         return 0
+    if args.command == "plugins":
+        return plugins.load()
     if args.command == "scrollback":
         return scrollback.show(args.pane, args.client)
     parser.print_help()

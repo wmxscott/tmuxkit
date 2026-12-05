@@ -14,7 +14,9 @@ CALL = re.compile(r"(?<!command -v )\b(switchboard|hotbar|wkt)\b((?: [-\w#:][-\w
 
 def rendered_calls() -> set[str]:
     lines = loader.render(DEFAULTS).splitlines()
-    text = "\n".join(line for line in lines if not line.startswith("#"))
+    text = "\n".join(
+        line for line in lines if not line.startswith(("#", "set -g @resurrect-processes"))
+    )
     return {found[0] for found in CALL.finditer(text)}
 
 

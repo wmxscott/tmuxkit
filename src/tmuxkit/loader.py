@@ -11,7 +11,7 @@ import tempfile
 from collections.abc import Callable, Iterable
 from pathlib import Path
 
-from tmuxkit import __version__, colours, keys, pieces, switches, tmux
+from tmuxkit import __version__, colours, keys, persistence, pieces, switches, tmux
 from tmuxkit.switches import Settings
 from tmuxkit.tmux import Command
 
@@ -52,6 +52,7 @@ SECTIONS: list[Section] = [
     ("keys", keys.commands),
     ("colours and the bar", colours.commands),
     ("the pieces", pieces.commands),
+    ("persistence", persistence.commands),
     ("hotbar", pieces.hotbar),
 ]
 

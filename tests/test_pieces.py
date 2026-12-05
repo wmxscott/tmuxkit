@@ -180,10 +180,7 @@ needs_pieces = pytest.mark.skipif(
 @pytest.fixture
 def installed(scratch, tmp_path):
     """A started server with the pieces on its PATH, and a home of its own for them to read."""
-    home = tmp_path / "home"
-    home.mkdir()
-    scratch.env["HOME"] = str(home)
-    scratch.env["CLAUDE_CONFIG_DIR"] = str(home / ".claude")
+    scratch.env["CLAUDE_CONFIG_DIR"] = str(Path(scratch.env["HOME"]) / ".claude")
     scratch.install("switchboard", "hotbar", "wkt")
     config = tmp_path / "config" / "hotbar" / "config.toml"
     config.parent.mkdir(parents=True)

@@ -1,0 +1,275 @@
+"""Persistence: resurrect and continuum at their pinned tags, their options, and resuming agents.
+
+Every test here keeps HOME, XDG_DATA_HOME and TMUX_PLUGIN_DIR under its tmp_path, and clones
+from local repositories, never GitHub: the stand-ins in conftest's `stubs`, or `released`, the
+real plugins cloned from GitHub once a session.
+"""
+
+from __future__ import annotations
+
+import os
+import subprocess
+from pathlib import Path
+
+import pytest
+from scratch import SCRIPT, Client, Plugins, git, needs_tmux, starter, wait_for
+from test_switches import DEFAULTS
+
+from tmuxkit import colours, loader, persistence, pieces, plugins
+
+PERSIST, RESUME = "@tmuxkit-persist", "@tmuxkit-resume-agents"
+NAMES = ("tmux-resurrect", "tmux-continuum")
+OPTIONS = {
+    "@resurrect-dir": "~/.local/share/tmux/resurrect",
+    "@resurrect-processes": '"~switchboard sidebar->switchboard sidebar"',
+    "@continuum-restore": "on",
+    "@continuum-save-interval": "15",
+}
+WITH_AGENTS = '"claude->claude --continue" "~switchboard sidebar->switchboard sidebar"'
+SAVE = "#(/x/tmux-continuum/scripts/continuum_save.sh)"
+
+
+def test_persistence_loads_after_the_pieces_and_before_hotbar():
+    titles = [title for title, _ in loader.SECTIONS]
+    assert titles[-3:] == ["the pieces", "persistence", "hotbar"]
+    assert loader.SECTIONS[-2] == ("persistence", persistence.commands)
+    assert loader.SECTIONS[-1] == ("hotbar", pieces.hotbar)
+
+
+def test_the_plugins_are_pinned_and_continuum_loads_after_resurrect():
+    assert persistence.PLUGINS == (
+        ("tmux-plugins/tmux-resurrect", "v4.0.0"),
+        ("tmux-plugins/tmux-continuum", "v3.1.0"),
+    )
+
+
+def test_with_persist_on_the_options_are_set_before_the_plugins_load():
+    assert list(persistence.commands(DEFAULTS)) == [
+        *(("set", "-g", name, value) for name, value in OPTIONS.items()),
+        ("run-shell", "tmuxkit plugins"),
+    ]
+
+
+def test_resuming_agents_adds_claudes_rule_to_the_sidebars():
+    commands = list(persistence.commands({**DEFAULTS, RESUME: "on"}))
+    assert ("set", "-g", "@resurrect-processes", WITH_AGENTS) in commands
+
+
+def test_with_persist_off_no_plugins_load_and_the_options_are_unset():
+    for resume in ("on", "off"):
+        settings = {**DEFAULTS, PERSIST: "off", RESUME: resume}
+        assert list(persistence.commands(settings)) == [("set", "-gu", name) for name in OPTIONS]
+
+
+@pytest.mark.parametrize(
+    ("status_right", "count"),
+    [("#{E:@attention} ", 0), (f"{SAVE}#{{E:@attention}} ", 1), (f"{SAVE}{SAVE}x", 2)],
+)
+def test_saves_counts_continuums_save_in_status_right(status_right, count):
+    assert persistence.saves(status_right) == count
+
+
+def test_the_plugin_folder_is_tmux_plugin_dir_else_under_xdg_data_home(monkeypatch, tmp_path):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.delenv("XDG_DATA_HOME", raising=False)
+    monkeypatch.delenv("TMUX_PLUGIN_DIR", raising=False)
+    assert plugins.folder() == tmp_path / ".local" / "share" / "tmux" / "plugins"
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data"))
+    assert plugins.folder() == tmp_path / "data" / "tmux" / "plugins"
+    monkeypatch.setenv("TMUX_PLUGIN_DIR", str(tmp_path / "mine"))
+    assert plugins.folder() == tmp_path / "mine"
+
+
+def test_plugins_outside_tmux_says_so_and_clones_nothing(tmp_path):
+    env = {k: v for k, v in os.environ.items() if k != "TMUX"}
+    env |= {"HOME": str(tmp_path), "TMUX_PLUGIN_DIR": str(tmp_path / "plugins")}
+    result = subprocess.run(
+        [SCRIPT, "plugins"], capture_output=True, text=True, timeout=30, env=env
+    )
+    assert result.returncode == 1
+    assert "inside tmux" in result.stderr
+    assert not (tmp_path / "plugins").exists()
+
+
+def tag(checkout: Path) -> str:
+    return git("-C", str(checkout), "describe", "--tags", "--exact-match").stdout.strip()
+
+
+@pytest.fixture
+def empty(scratch, stubs, tmp_path):
+    """A started server whose plugin folder is empty, cloning from the stand-ins."""
+    folder = tmp_path / "plugins"
+    scratch.use(Plugins(stubs.sources, folder))
+    scratch.start()
+    return scratch
+
+
+def loaded(server) -> str:
+    """The stand-ins that have loaded, in order."""
+    found = Path(server.env["HOME"]) / "loaded"
+    return " ".join(found.read_text(encoding="utf-8").split()) if found.exists() else ""
+
+
+@needs_tmux
+def test_an_empty_plugin_folder_gets_the_plugins_at_their_tags_loaded_in_order(empty):
+    empty.load(starter())
+    folder = Path(empty.env["TMUX_PLUGIN_DIR"])
+    assert {name: tag(folder / name) for name in NAMES} == {
+        "tmux-resurrect": "v4.0.0",
+        "tmux-continuum": "v3.1.0",
+    }
+    assert loaded(empty) == "tmux-resurrect tmux-continuum"
+
+
+@needs_tmux
+def test_a_plugin_at_its_tag_is_not_cloned_again(empty):
+    empty.load(starter())
+    kept = Path(empty.env["TMUX_PLUGIN_DIR"]) / "tmux-resurrect" / "kept"
+    kept.touch()
+    empty.load(starter())
+    assert kept.exists()
+    assert loaded(empty) == "tmux-resurrect tmux-continuum tmux-resurrect tmux-continuum"
+
+
+@needs_tmux
+def test_a_plugin_not_at_its_tag_is_cloned_again(scratch, stubs, tmp_path):
+    folder = tmp_path / "plugins"
+    stale = folder / "tmux-continuum"
+    stale.mkdir(parents=True)
+    (stale / "stale").touch()
+    scratch.use(Plugins(stubs.sources, folder))
+    scratch.start()
+    scratch.load(starter())
+    assert not (stale / "stale").exists()
+    assert tag(stale) == "v3.1.0"
+
+
+@needs_tmux
+def test_a_failed_clone_shows_one_message_and_the_rest_loads(scratch, tmp_path, request):
+    scratch.use(Plugins(tmp_path / "nowhere", tmp_path / "plugins"))
+    scratch.start()
+    client = Client(scratch)
+    request.addfinalizer(client.close)
+    scratch.load(starter(after="set -g @after yes\n"))
+    assert client.shows(
+        "tmuxkit: couldn't install tmux-resurrect v4.0.0, tmux-continuum v3.1.0; run tmuxkit doctor"
+    )
+    assert scratch.option("-g", "@after") == "yes"
+    assert scratch.option("-g", "@resurrect-dir") == OPTIONS["@resurrect-dir"]
+
+
+def options(server) -> dict[str, str]:
+    return {name: server("show-options", "-gqv", name).strip() for name in OPTIONS}
+
+
+@needs_tmux
+@pytest.mark.parametrize(
+    ("resume", "rules"), [("off", OPTIONS["@resurrect-processes"]), ("on", WITH_AGENTS)]
+)
+def test_the_process_rules_follow_resume_agents(server, resume, rules):
+    server.load(starter(f"set -g {RESUME} {resume}"))
+    assert options(server) == {**OPTIONS, "@resurrect-processes": rules}
+
+
+@needs_tmux
+def test_with_persist_off_nothing_is_cloned_or_loaded(empty):
+    empty.load(starter(f"set -g {PERSIST} off"))
+    assert not Path(empty.env["TMUX_PLUGIN_DIR"]).exists()
+    assert loaded(empty) == ""
+    assert options(empty) == dict.fromkeys(OPTIONS, "")
+
+
+@needs_tmux
+def test_persist_off_after_on_unsets_the_options_and_loads_nothing_more(empty):
+    empty.load(starter())
+    empty.load(starter(f"set -g {PERSIST} off"))
+    assert options(empty) == dict.fromkeys(OPTIONS, "")
+    assert loaded(empty) == "tmux-resurrect tmux-continuum"
+
+
+@pytest.fixture(scope="session")
+def released(tmp_path_factory) -> Path:
+    """resurrect and continuum at their pinned tags, cloned from GitHub once a session."""
+    sources = tmp_path_factory.mktemp("released")
+    for repo, pinned in persistence.PLUGINS:
+        destination = str(sources / repo.partition("/")[2])
+        url = f"https://github.com/{repo}"
+        result = git("clone", "-q", "--bare", "--depth", "1", "--branch", pinned, url, destination)
+        if result.returncode:
+            pytest.skip(f"can't clone {repo} from GitHub: {result.stderr.strip()}")
+    return sources
+
+
+@pytest.fixture
+def alone(scratch, released, tmp_path):
+    """A server, not started yet, that loads the real plugins into an empty folder, as the only
+    tmux server: continuum adds its save to status-right only when it finds no other, and this
+    machine's own tmux would count, so `ps` finds none."""
+    scratch.use(Plugins(released, tmp_path / "plugins"))
+    ps = scratch.bin / "ps"
+    ps.write_text("#!/bin/sh\n", encoding="utf-8")
+    ps.chmod(0o755)
+    return scratch
+
+
+@pytest.fixture
+def persisting(alone):
+    alone.start()
+    return alone
+
+
+@needs_tmux
+def test_tmux_starts_with_the_plugins_and_continuum_restores_from_home(alone):
+    saved = Path(alone.env["HOME"]) / ".local/share/tmux/resurrect"
+    saved.mkdir(parents=True)
+    (saved / "last").symlink_to(saved / "tmux_resurrect_x.txt")
+    (saved / "tmux_resurrect_x.txt").write_text(
+        "pane\trestored\t1\t:one\t1\t:*\t1\t:/\t1\tcat\t:\n"
+        "window\trestored\t1\t:one\t1\t:*\tc1a5,250x9,0,0,0\t:\n"
+        "state\trestored\t\n",
+        encoding="utf-8",
+    )
+    alone.start(starter())
+    assert persistence.saves(status_right(alone)) == 1
+    wait_for(lambda: "restored" in alone("list-sessions", "-F", "#{session_name}"), timeout=15)
+
+
+def status_right(server) -> str:
+    return server.option("-g", "status-right")
+
+
+def record(server) -> str:
+    return server("show-options", "-gqv", colours.record("status-right")).removesuffix("\n")
+
+
+@needs_tmux
+@pytest.mark.parametrize("mode", ["auto", "off"])
+def test_after_a_second_init_status_right_carries_continuums_save_once(persisting, mode):
+    persisting.load(starter(f"set -g @tmuxkit-colours {mode}"))
+    first = status_right(persisting)
+    assert persistence.saves(first) == 1
+    assert record(persisting) == first
+    persisting.load(starter(f"set -g @tmuxkit-colours {mode}"))
+    assert status_right(persisting) == first
+    assert record(persisting) == first
+    bar = colours.STATUS_RIGHT if mode == "auto" else colours.TMUX_DEFAULTS["status-right"]
+    assert first.endswith(bar)
+    saver = persisting.option("-g", "@resurrect-save-script-path")
+    assert saver == str(Path(persisting.env["TMUX_PLUGIN_DIR"]) / "tmux-resurrect/scripts/save.sh")
+
+
+@needs_tmux
+def test_a_users_status_right_gets_continuums_save_and_stays_theirs(persisting):
+    persisting.load(starter("set -g status-right mine"))
+    persisting.load(starter("set -g status-right mine"))
+    assert persistence.saves(status_right(persisting)) == 1
+    assert status_right(persisting).endswith(")mine")
+    assert record(persisting) == ""
+
+
+@needs_tmux
+def test_persist_off_takes_continuums_save_out_of_tmuxkits_status_right(persisting):
+    persisting.load(starter())
+    persisting.load(starter(f"set -g {PERSIST} off"))
+    assert status_right(persisting) == colours.STATUS_RIGHT
+    assert record(persisting) == colours.STATUS_RIGHT
