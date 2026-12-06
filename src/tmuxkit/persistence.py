@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterable
+from pathlib import Path
 
 from tmuxkit.switches import Settings
 from tmuxkit.tmux import Command
@@ -17,11 +18,30 @@ SIDEBAR_RULE = "~switchboard sidebar->switchboard sidebar"
 AGENT_RULES = ("claude->claude --continue",)
 # continuum saves each time tmux draws this, which it puts in front of status-right.
 SAVE = re.compile(r"#\([^)]*/continuum_save\.sh\)")
+# continuum sets it on its first load, so its first autosave waits a full interval.
+LAST_SAVE = "@continuum-save-last-timestamp"
 
 
 def saves(status_right: str) -> int:
     """How many times continuum's save is in `status_right`: once while it autosaves."""
     return len(SAVE.findall(status_right))
+
+
+def main_server(socket: str | Path) -> bool:
+    """Whether `socket` is tmux's default one, where the user's own server runs; scratch and test
+    servers run on `tmux -L <name>`."""
+    return Path(socket).name == "default"
+
+
+def guard(settings: Settings, status_right: str, continuum: Path, socket: str) -> str | None:
+    """`status_right` with continuum's save in front, as continuum puts it, when continuum skipped
+    it on the main server; None when it stays as it is.
+
+    continuum skips it whenever another `tmux` process runs as it loads, which a passing tmux
+    command is enough for. On the main server that would stop autosave until the next reload."""
+    if settings[PERSIST] != "on" or not main_server(socket) or saves(status_right):
+        return None
+    return f"#({continuum}/scripts/continuum_save.sh){status_right}"
 
 
 def options(settings: Settings) -> list[tuple[str, str]]:

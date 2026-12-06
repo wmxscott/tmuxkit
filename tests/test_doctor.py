@@ -18,7 +18,7 @@ from pathlib import Path
 import pytest
 from scratch import SYSTEM_PATH, Server, needs_tmux, starter
 
-from tmuxkit import doctor, switches
+from tmuxkit import doctor, persistence, switches
 from tmuxkit import starter as starter_file
 from tmuxkit.doctor import OK, PROBLEM, SKIP, WARN, Line
 
@@ -243,6 +243,22 @@ def test_a_status_right_below_the_load_line_drops_continuums_save(persisting, mo
     assert line.status == PROBLEM
     assert line.text.startswith("continuum's save isn't in status-right")
     assert line.fix.endswith(f"tmux source-file {starter_file.path()}")
+    assert "another tmux server" in line.text
+    assert "stop that server" in line.fix
+
+
+@needs_tmux
+def test_on_the_default_socket_only_a_status_right_below_the_load_line_drops_the_save(
+    persisting, monkeypatch
+):
+    persisting.load(starter("set -g @tmuxkit-hotbar off", after="set -g status-right mine\n"))
+    inside(persisting, monkeypatch)
+    monkeypatch.setattr(persistence, "main_server", lambda socket: True)
+    [line] = doctor.bar(doctor.server_options())
+    assert line.status == PROBLEM
+    assert line.text.startswith("continuum's save isn't in status-right")
+    assert "server" not in line.text + line.fix
+    assert line.fix.endswith(f"tmux source-file {starter_file.path()}")
 
 
 @needs_tmux
@@ -281,6 +297,24 @@ def test_a_leaked_scratch_server_is_a_problem_by_its_socket_name(
             PROBLEM,
             f"another tmux server, {leaked.name}, is running, so continuum won't autosave",
             f"tmux -L {leaked.name} kill-server",
+        )
+    ]
+
+
+@needs_tmux
+def test_on_the_default_socket_other_servers_dont_stop_autosave(
+    request, server, tmp_path, monkeypatch
+):
+    other = Server(tmp_path / "other")
+    request.addfinalizer(other.kill)
+    other.start()
+    inside(server, monkeypatch)
+    monkeypatch.setattr(persistence, "main_server", lambda socket: True)
+    assert list(doctor.servers()) == [
+        Line(
+            OK,
+            f"another tmux server is running ({other.name}), but tmuxkit keeps continuum's"
+            " autosave on the default socket",
         )
     ]
 

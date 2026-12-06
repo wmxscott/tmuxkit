@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | in progress · next: K11 |
+| **Status** | in progress · next: C1 |
 | **Updated** | 2026-12-06 |
 | **Tracker** | — |
 | **Related** | [design, approved 2026-12-04](../superpowers/specs/2026-12-04-tmuxkit-design.md); the pieces: [switchboard](https://github.com/wmxscott/switchboard), [hotbar](https://github.com/wmxscott/hotbar), [wkt](https://github.com/wmxscott/wkt); the user's current config in `wmxscott/dotfiles` `stow/tmux/` |
@@ -236,7 +236,7 @@ This stack is in `wmxscott/switchboard`, and `Owns` is relative to that repo. It
 |---|---|---|
 | P1 | `picker.command()` uses the installed script, a release, and the tap | — |
 
-- [ ] P1: a stable path
+- [x] P1: a stable path
 
 **P1: a stable path.**
 - `picker.command()` follows hotbar's rule (S8): `sys.argv[0]` when it is the installed `switchboard` script, else `sys.executable -m switchboard`.
@@ -283,7 +283,7 @@ This stack is in `wmxscott/switchboard`, and `Owns` is relative to that repo. It
 - [x] K8: setup
 - [x] K9: doctor
 - [x] K10: selftest
-- [ ] K11: docs and 1.0.0
+- [x] K11: docs and 1.0.0
 
 **K1: package, CLI, CI.**
 - A uv project with the `src/tmuxkit` package, for Python 3.11 or later, and `tmuxkit --version` and `--help`.
@@ -368,6 +368,7 @@ This stack is in `wmxscott/switchboard`, and `Owns` is relative to that repo. It
 - `tmuxkit plugins`: the pinned clone and load, as `plugins.sh`.
 - The options and rules in S14.
 - `@tmuxkit-persist` and `@tmuxkit-resume-agents`.
+- On the default socket, `tmuxkit plugins` puts continuum's save in front of `status-right` itself when continuum skipped it.
 - Cites S6 and S14.
 
 *Shippable when:*
@@ -522,3 +523,5 @@ There's no advisor tool in this session, so here is the strongest case against t
 - 2026-12-05: K9 landed as #10.
 - 2026-12-06: K6 amended: popup titles, the w/W popup folder from the sidebar, the light/dark theme hooks; switchboard tested with 1.8.0.
 - 2026-12-06: K10 landed as #12; the Linux CI job installs Homebrew's tmux so selftest really runs there.
+- 2026-12-06: K11 landed as #13; released as tmuxkit 1.0.0.
+- 2026-12-06: K7 amended: tmuxkit keeps continuum's autosave in status-right on the default socket when continuum skips it (user).
