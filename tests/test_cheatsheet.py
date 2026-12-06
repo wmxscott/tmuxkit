@@ -83,6 +83,10 @@ def test_prefix_question_mark_opens_the_cheatsheet_always():
     binding = next(b for b in keys.KEYS if b.key == "?")
     assert (binding.table, binding.switch) == ("prefix", None)
     assert binding.command == f"display-popup {keys.POPUP}"
+    assert keys.POPUP == (
+        '-E -T " Keys " -h "80%" -w "80%" "tmuxkit keys --colour | fzf --ansi --no-input'
+        ' --layout=reverse --border=none --bind q:abort,j:down,k:up"'
+    )
 
 
 def outside_tmux() -> dict[str, str]:
@@ -163,6 +167,19 @@ def test_prefix_question_mark_opens_a_popup_that_q_and_escape_close(sh, client, 
     client.type("\x01?")
     wait_for(lambda: showing(client), timeout=10)
     client.type(close)
+    closes(client)
+
+
+@needs_tmux
+def test_the_popup_is_titled_and_draws_one_border_whatever_fzfs_options(sh, client):
+    sh("set-environment", "-g", "FZF_DEFAULT_OPTS", "--border=rounded")
+    sh.load(starter())
+    client.type("\x01?")
+    wait_for(lambda: showing(client), timeout=10)
+    screen = "\n".join(client.screen())
+    assert screen.count("╭") == 1
+    assert " Keys " in next(line for line in screen.splitlines() if "╭" in line)
+    client.type("q")
     closes(client)
 
 

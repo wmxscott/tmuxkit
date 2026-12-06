@@ -46,8 +46,8 @@ CLOSE_PANE = (
 )
 # Valid as tmux words and as sh words, so the first-run popup can pass it through a shell.
 POPUP = (
-    '-E -h "80%" -w "80%"'
-    ' "tmuxkit keys --colour | fzf --ansi --no-input --layout=reverse --bind q:abort,j:down,k:up"'
+    '-E -T " Keys " -h "80%" -w "80%" "tmuxkit keys --colour | fzf --ansi --no-input'
+    ' --layout=reverse --border=none --bind q:abort,j:down,k:up"'
 )
 DIRECTIONS = (("h", "L", "left", "5"), ("j", "D", "down", "3"), ("k", "U", "up", "3"))
 DIRECTIONS += (("l", "R", "right", "5"),)

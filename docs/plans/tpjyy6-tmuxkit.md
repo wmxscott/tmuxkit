@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | all phases landed · waiting on the user's checks in their own tmux (last Done-when box) |
+| **Status** | done |
 | **Updated** | 2026-12-06 |
 | **Tracker** | — |
 | **Related** | [design, approved 2026-12-04](../superpowers/specs/2026-12-04-tmuxkit-design.md); the pieces: [switchboard](https://github.com/wmxscott/switchboard), [hotbar](https://github.com/wmxscott/hotbar), [wkt](https://github.com/wmxscott/wkt); the user's current config in `wmxscott/dotfiles` `stow/tmux/` |
@@ -20,7 +20,7 @@ tmuxkit turns the user's hand-built tmux setup (the core config, plus switchboar
 - [x] switchboard starts its sidebar and its fzf callbacks through a stable path, released through the tap (P1).
 - [x] switchboard, hotbar and wkt each state the commands tmuxkit relies on as a contract in their README, and run `tmuxkit selftest` in their CI (Stack C).
 - [x] The README, the "coming back from Herdr" page and `prefix ?` describe the same keys the code binds.
-- [ ] **In the user's real tmux, after the rollout:**
+- [x] **In the user's real tmux, after the rollout:**
   - the dotfiles' `stow/tmux` is the starter file plus their overrides;
   - every key in the design's [Keys](../superpowers/specs/2026-12-04-tmuxkit-design.md#keys) section works;
   - `prefix t`, `prefix b` and `prefix w` work;
@@ -527,3 +527,5 @@ There's no advisor tool in this session, so here is the strongest case against t
 - 2026-12-06: K7 amended: tmuxkit keeps continuum's autosave in status-right on the default socket when continuum skips it (user).
 - 2026-12-06: C1 landed as switchboard#42, C2 as hotbar#13, C3 as wkt#23; `tmuxkit selftest` is a required check in all three (`gh-harden` re-run).
 - 2026-12-06: R1 landed as dotfiles#59: `tmux.conf` is the starter file (`@tmuxkit-resume-agents on` and the load line), `theme.conf` and `scripts/` removed. After the user's reload and a one-off cleanup of the old config's hooks and options, `tmuxkit doctor` reports no problems.
+- 2026-12-06: the prefix ? popup turns off fzf's own border and is titled " Keys " (user); tmuxkit 1.0.2.
+- 2026-12-06: the user confirmed every key in their own tmux; doctor reports no problems and autosave advances. Plan done.
