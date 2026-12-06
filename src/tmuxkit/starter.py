@@ -72,15 +72,21 @@ def setup(now: datetime | None = None) -> int:
     except OSError as err:
         print(f"tmuxkit setup: {err}", file=sys.stderr)
         return 1
-    home = home_conf()
-    if home.is_symlink() or home.exists():
-        print(
-            f"{home} exists, and tmux loads it too, before {conf}: tmuxkit overrides what they "
-            f"share.\nMove what you want to keep from it below the load line in {conf}, then "
-            f"move {home} aside.",
-            file=sys.stderr,
-        )
+    if warning := home_warning(conf):
+        print("\n".join(warning), file=sys.stderr)
     return status
+
+
+def home_warning(conf: Path) -> tuple[str, str] | None:
+    """What's wrong with a ~/.tmux.conf beside `conf`, and what to do, when there is one."""
+    home = home_conf()
+    if not (home.is_symlink() or home.exists()):
+        return None
+    return (
+        f"{home} exists, and tmux loads it too, before {conf}: tmuxkit overrides what they share.",
+        f"Move what you want to keep from it below the load line in {conf}, then move {home} "
+        "aside.",
+    )
 
 
 def write(conf: Path, now: datetime) -> int:

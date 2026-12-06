@@ -79,6 +79,8 @@ SWITCHES = (
     ),
 )
 BY_NAME = {switch.name: switch for switch in SWITCHES}
+# Old name to new. An old name works until the next major version, and doctor names the new one.
+RENAMED: dict[str, str] = {}
 
 
 def read() -> tuple[Settings, list[str]]:
@@ -91,14 +93,14 @@ def resolve(options: Mapping[str, str]) -> tuple[Settings, list[str]]:
     settings = {switch.name: switch.default for switch in SWITCHES}
     problems = []
     for name, value in options.items():
-        switch = BY_NAME.get(name)
+        switch = BY_NAME.get(RENAMED.get(name, name))
         if switch is None:
             if name.startswith(OWN_RECORDS) or name in CURRENT:
                 settings[name] = value
             else:
                 problems.append(f"{name} is not a switch")
         elif switch.allows(value):
-            settings[name] = value
+            settings[switch.name] = value
         else:
             problems.append(f'{name} "{value}" is not {switch.expected()}; using {switch.default}')
     return settings, problems

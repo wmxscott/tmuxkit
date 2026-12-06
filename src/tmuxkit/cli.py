@@ -6,7 +6,7 @@ import argparse
 import sys
 from collections.abc import Sequence
 
-from tmuxkit import __version__, cheatsheet, loader, plugins, scrollback, starter
+from tmuxkit import __version__, cheatsheet, doctor, loader, plugins, scrollback, starter
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -51,6 +51,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         description="Clone tmux-resurrect and tmux-continuum at their pinned tags where they "
         "are missing, into $TMUX_PLUGIN_DIR or $XDG_DATA_HOME/tmux/plugins, then load them.",
     )
+    commands.add_parser(
+        "doctor",
+        help="check tmuxkit's setup, and print a command to fix each problem",
+        description="Check tmux, fzf, the pieces, the starter file, the switches, the bar, other "
+        "tmux servers, and each agent's switchboard hooks. It only reads, and exits 1 if anything "
+        "is a problem.",
+    )
     args = parser.parse_args(argv)
     if args.command == "setup":
         return starter.setup()
@@ -60,6 +67,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         colour = args.colour or sys.stdout.isatty()
         sys.stdout.write(cheatsheet.render(cheatsheet.settings(), colour))
         return 0
+    if args.command == "doctor":
+        return doctor.run()
     if args.command == "plugins":
         return plugins.load()
     if args.command == "scrollback":
