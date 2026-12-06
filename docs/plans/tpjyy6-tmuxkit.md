@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Status** | in progress · next: K9 |
-| **Updated** | 2026-12-05 |
+| **Status** | in progress · next: K10 |
+| **Updated** | 2026-12-06 |
 | **Tracker** | — |
 | **Related** | [design, approved 2026-12-04](../superpowers/specs/2026-12-04-tmuxkit-design.md); the pieces: [switchboard](https://github.com/wmxscott/switchboard), [hotbar](https://github.com/wmxscott/hotbar), [wkt](https://github.com/wmxscott/wkt); the user's current config in `wmxscott/dotfiles` `stow/tmux/` |
 
@@ -183,10 +183,10 @@ These are the user's `tmux.conf` options, unchanged:
 ## The pieces
 
 - **switchboard** (`@tmuxkit-sidebar`):
-  - `w` and `b` as in the user's `tmux.conf`;
-  - the three hooks;
+  - `w` and `b` as in the user's `tmux.conf`, the `w` popup titled " Workspaces " and opened from the sidebar in the session's folder;
+  - the five hooks, `client-light-theme` and `client-dark-theme` among them;
   - a refresh at load.
-- **wkt** (`@tmuxkit-wkt`): `W` as in the user's `tmux.conf`.
+- **wkt** (`@tmuxkit-wkt`): `W` as in the user's `tmux.conf`, titled " Worktrees " and opened from the sidebar in the session's folder.
 - **hotbar** (`@tmuxkit-hotbar`): `hotbar init` runs last. tmuxkit ships `examples/hotbar.toml` and doesn't write the user's hotbar config.
 - **`e`:** `tmuxkit scrollback <pane> <client>`, which is `scrollback.sh`'s behaviour.
 - Each piece's lines are wrapped so a missing piece is skipped silently (`command -v`), and `doctor` reports it.
@@ -519,3 +519,5 @@ There's no advisor tool in this session, so here is the strongest case against t
 - 2026-12-05: K6 landed as #7.
 - 2026-12-05: K7 landed as #8; `switchboard sidebar` added to the contract (resurrect relaunches it).
 - 2026-12-05: K8 landed as #9. Fact: tmux 3.8 loads both `~/.tmux.conf` and the XDG file (that one first), not one instead of the other; `setup` warns accordingly.
+- 2026-12-05: K9 landed as #10.
+- 2026-12-06: K6 amended: popup titles, the w/W popup folder from the sidebar, the light/dark theme hooks; switchboard tested with 1.8.0.

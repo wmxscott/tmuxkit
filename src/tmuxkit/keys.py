@@ -51,15 +51,22 @@ POPUP = (
 )
 DIRECTIONS = (("h", "L", "left", "5"), ("j", "D", "down", "3"), ("k", "U", "up", "3"))
 DIRECTIONS += (("l", "R", "right", "5"),)
-POPUP_HERE = 'display-popup -E -d "#{pane_current_path}"'
+# The sidebar's pane runs in ~, so from it the popups open in the session's folder.
+FOLDER = "#{?#{m:*switchboard sidebar*,#{pane_start_command}},#{session_path},#{pane_current_path}}"
+
+
+def popup(title: str) -> str:
+    return f'display-popup -E -T " {title} " -d "{FOLDER}"'
+
+
 PICKER = (
     'if-shell "command -v switchboard"'
-    f' {{ {POPUP_HERE} -h "80%" -w "90%" switchboard }} {{ choose-tree -Zs }}'
+    f' {{ {popup("Workspaces")} -h "80%" -w "90%" switchboard }} {{ choose-tree -Zs }}'
 )
 SIDEBAR_TOGGLE = (
     'if-shell "command -v switchboard" { run-shell "switchboard sidebar --toggle #{pane_id}" }'
 )
-WORKTREES = f'if-shell "command -v wkt" {{ {POPUP_HERE} -h "75%" -w "80%" "wkt --tmux" }}'
+WORKTREES = f'if-shell "command -v wkt" {{ {popup("Worktrees")} -h "75%" -w "80%" "wkt --tmux" }}'
 
 KEYS: tuple[Binding, ...] = (
     Binding("c", f"new-window {HERE}", "new window in this folder", VIM),
