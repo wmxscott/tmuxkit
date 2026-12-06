@@ -222,37 +222,6 @@ def test_persist_off_after_on_unsets_the_options_and_loads_nothing_more(empty):
     assert loaded(empty) == "tmux-resurrect tmux-continuum"
 
 
-@pytest.fixture(scope="session")
-def released(tmp_path_factory) -> Path:
-    """resurrect and continuum at their pinned tags, cloned from GitHub once a session."""
-    sources = tmp_path_factory.mktemp("released")
-    for repo, pinned in persistence.PLUGINS:
-        destination = str(sources / repo.partition("/")[2])
-        url = f"https://github.com/{repo}"
-        result = git("clone", "-q", "--bare", "--depth", "1", "--branch", pinned, url, destination)
-        if result.returncode:
-            pytest.skip(f"can't clone {repo} from GitHub: {result.stderr.strip()}")
-    return sources
-
-
-@pytest.fixture
-def alone(scratch, released, tmp_path):
-    """A server, not started yet, that loads the real plugins into an empty folder, as the only
-    tmux server: continuum adds its save to status-right only when it finds no other, and this
-    machine's own tmux would count, so `ps` finds none."""
-    scratch.use(Plugins(released, tmp_path / "plugins"))
-    ps = scratch.bin / "ps"
-    ps.write_text("#!/bin/sh\n", encoding="utf-8")
-    ps.chmod(0o755)
-    return scratch
-
-
-@pytest.fixture
-def persisting(alone):
-    alone.start()
-    return alone
-
-
 @needs_tmux
 def test_tmux_starts_with_the_plugins_and_continuum_restores_from_home(alone):
     saved = Path(alone.env["HOME"]) / ".local/share/tmux/resurrect"
