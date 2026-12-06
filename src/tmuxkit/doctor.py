@@ -141,18 +141,22 @@ def live(path: Path) -> bool:
     return True
 
 
-def servers() -> Iterator[Line]:
-    """Other tmux servers: continuum autosaves only while its server is the only one."""
-    folder = socket_dir()
-    current = os.environ.get("TMUX", "").partition(",")[0]
-    ours = Path(current).resolve() if current else folder / "default"
+def other_servers(ours: Path) -> list[str]:
+    """The socket names of the live tmux servers besides the one at `ours`."""
     try:
-        found = sorted(folder.iterdir())
+        found = sorted(socket_dir().iterdir())
     except OSError:
         found = []
-    others = [
+    ours = ours.resolve()
+    return [
         path.name for path in found if path.resolve() != ours and path.is_socket() and live(path)
     ]
+
+
+def servers() -> Iterator[Line]:
+    """Other tmux servers: continuum autosaves only while its server is the only one."""
+    current = os.environ.get("TMUX", "").partition(",")[0]
+    others = other_servers(Path(current) if current else socket_dir() / "default")
     for name in others:
         text = f"another tmux server, {name}, is running, so continuum won't autosave"
         yield Line(PROBLEM, text, f"tmux -L {name} kill-server")
