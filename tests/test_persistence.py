@@ -27,6 +27,10 @@ OPTIONS = {
 }
 WITH_AGENTS = '"claude->claude --continue" "~switchboard sidebar->switchboard sidebar"'
 SAVE = "#(/x/tmux-continuum/scripts/continuum_save.sh)"
+MAIN = "/tmp/tmux-501/default"
+NAMED = "/tmp/tmux-501/tmuxkit-test-x"
+CONTINUUM = Path("/p/tmux-continuum")
+KEPT = "#(/p/tmux-continuum/scripts/continuum_save.sh)"
 
 
 def test_persistence_loads_after_the_pieces_and_before_hotbar():
@@ -77,6 +81,44 @@ def test_with_persist_off_no_plugins_load_the_options_are_unset_and_resurrects_k
 )
 def test_saves_counts_continuums_save_in_status_right(status_right, count):
     assert persistence.saves(status_right) == count
+
+
+@pytest.mark.parametrize(
+    ("socket", "main"),
+    [
+        (MAIN, True),
+        (Path("/private/tmp/tmux-501/default"), True),
+        (NAMED, False),
+        (f"{MAIN}-x", False),
+    ],
+)
+def test_only_a_socket_named_default_is_the_main_server(socket, main):
+    assert persistence.main_server(socket) is main
+
+
+def test_on_the_default_socket_a_missing_save_goes_in_front_as_continuum_puts_it():
+    guarded = persistence.guard(DEFAULTS, "#{E:@attention} ", CONTINUUM, MAIN)
+    assert guarded == f"{KEPT}#{{E:@attention}} "
+
+
+@pytest.mark.parametrize(
+    ("settings", "status_right", "socket"),
+    [
+        (DEFAULTS, "x", NAMED),
+        ({**DEFAULTS, PERSIST: "off"}, "x", MAIN),
+        (DEFAULTS, f"{KEPT}x", MAIN),
+        (DEFAULTS, f"x{SAVE}", MAIN),
+    ],
+    ids=["named socket", "persist off", "already there", "a save from elsewhere"],
+)
+def test_the_guard_leaves_status_right_alone(settings, status_right, socket):
+    assert persistence.guard(settings, status_right, CONTINUUM, socket) is None
+
+
+def test_the_guard_never_adds_the_save_twice():
+    once = persistence.guard(DEFAULTS, "x", CONTINUUM, MAIN)
+    assert persistence.saves(once) == 1
+    assert persistence.guard(DEFAULTS, once, CONTINUUM, MAIN) is None
 
 
 def test_the_plugin_folder_is_tmux_plugin_dir_else_under_xdg_data_home(monkeypatch, tmp_path):
@@ -279,3 +321,67 @@ def test_persist_off_takes_continuums_save_out_of_tmuxkits_status_right(persisti
     assert status_right(persisting) == colours.STATUS_RIGHT
     assert record(persisting) == colours.STATUS_RIGHT
     assert not set(RESURRECTS) & set(persisting.keys("prefix"))
+
+
+@needs_tmux
+def test_the_guard_writes_what_continuum_writes(persisting):
+    persisting.load(starter())
+    continuum = Path(persisting.env["TMUX_PLUGIN_DIR"]) / "tmux-continuum"
+    assert status_right(persisting) == persistence.guard(
+        DEFAULTS, colours.STATUS_RIGHT, continuum, MAIN
+    )
+
+
+def within(server, monkeypatch) -> None:
+    """Gives this process the environment `tmuxkit plugins` has when the server runs it, so tmux
+    reaches the scratch server through $TMUX."""
+    for name in [name for name in os.environ if name not in server.env]:
+        monkeypatch.delenv(name)
+    for name, value in server.env.items():
+        monkeypatch.setenv(name, value)
+    pid = server("display-message", "-p", "#{pid}").strip()
+    monkeypatch.setenv("TMUX", f"{server.socket},{pid},0")
+
+
+def last_save(server) -> str:
+    return server("show-options", "-gqv", persistence.LAST_SAVE).strip()
+
+
+@needs_tmux
+def test_on_the_default_socket_plugins_puts_back_the_save_continuum_skipped(server, monkeypatch):
+    # continuum's stand-in never adds its save, as continuum does when it sees another tmux.
+    server.load(starter())
+    assert status_right(server) == colours.STATUS_RIGHT
+    assert last_save(server) == ""
+    within(server, monkeypatch)
+    monkeypatch.setattr(persistence, "main_server", lambda socket: True)
+    assert plugins.load() == 0
+    continuum = Path(server.env["TMUX_PLUGIN_DIR"]) / "tmux-continuum"
+    kept = f"#({continuum}/scripts/continuum_save.sh){colours.STATUS_RIGHT}"
+    assert status_right(server) == kept
+    assert record(server) == kept
+    assert last_save(server).isdigit()
+    assert plugins.load() == 0
+    assert status_right(server) == kept
+    assert record(server) == kept
+
+
+@needs_tmux
+def test_the_guard_keeps_a_users_status_right_theirs(server, monkeypatch):
+    server.load(starter("set -g status-right mine"))
+    within(server, monkeypatch)
+    monkeypatch.setattr(persistence, "main_server", lambda socket: True)
+    plugins.load()
+    assert status_right(server).endswith("/scripts/continuum_save.sh)mine")
+    assert persistence.saves(status_right(server)) == 1
+    assert record(server) == ""
+
+
+@needs_tmux
+def test_with_persist_off_plugins_run_by_hand_adds_no_save(server, monkeypatch):
+    server.load(starter(f"set -g {PERSIST} off"))
+    within(server, monkeypatch)
+    monkeypatch.setattr(persistence, "main_server", lambda socket: True)
+    plugins.load()
+    assert status_right(server) == colours.STATUS_RIGHT
+    assert last_save(server) == ""

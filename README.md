@@ -182,7 +182,7 @@ With `@tmuxkit-persist on`, tmuxkit installs and loads two tmux plugins, pinned 
 - `tmuxkit plugins` clones them into `$TMUX_PLUGIN_DIR`, else `~/.local/share/tmux/plugins` (it follows `$XDG_DATA_HOME`). `init` runs it for you.
 - A restored switchboard sidebar starts again.
 - With `@tmuxkit-resume-agents on`, a restored Claude Code pane runs `claude --continue`. Codex and Pi aren't covered yet.
-- continuum doesn't autosave while a second tmux server is running. `tmuxkit doctor` names any it finds.
+- continuum leaves its autosave off when it sees another tmux process as it loads. On your main tmux server, the one on the default socket, tmuxkit puts it back, so a second server or a passing `tmux` command doesn't turn it off. A server started with `tmux -L <name>` keeps continuum's own rule, and `tmuxkit doctor` names any other server it finds.
 
 ## Commands
 
@@ -202,7 +202,7 @@ With `@tmuxkit-persist on`, tmuxkit installs and loads two tmux plugins, pinned 
 - switchboard, hotbar and wkt on `PATH`, at least at the versions tmuxkit was tested with (a piece switched off is skipped);
 - that the starter file exists and loads tmuxkit, and whether a `~/.tmux.conf` loads too;
 - with tmux running: that every `@tmuxkit-*` option is a switch with a good value, that hotbar's toolbar is in `status-format[0]`, and that continuum's save is in `status-right` once;
-- other tmux servers, which stop continuum's autosave;
+- other tmux servers, which stop continuum's autosave on a server started with `tmux -L`;
 - switchboard's hooks for Claude Code, Codex and Pi, each present once.
 
 `tmuxkit selftest` never touches your own tmux server. It starts one of its own with `tmux -L` and an empty config, with its own home folder, and kills it when done. Each piece's CI runs it too.

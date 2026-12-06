@@ -9,7 +9,7 @@ It follows Herdr 0.9.5's defaults (`herdr --default-config`). If you changed Her
 | Herdr | tmux and tmuxkit |
 |---|---|
 | the Herdr server | the tmux server |
-| session (`herdr --session <name>`) | another tmux server (`tmux -L <name>`), though a second server stops autosave |
+| session (`herdr --session <name>`) | another tmux server (`tmux -L <name>`), though only your main server autosaves while it runs |
 | workspace | session. With wkt, each worktree is its own session, named `<repo>/<branch>` |
 | tab | window |
 | pane | pane |

@@ -121,8 +121,14 @@ def bar(options: dict[str, str]) -> Iterator[Line]:
             yield Line(OK, "continuum's save is in status-right, once")
         elif count == 0:
             text = "continuum's save isn't in status-right, so it doesn't autosave: a status-right "
-            text += "set below the load line, or another tmux server when tmuxkit loaded, leaves it"
-            yield Line(PROBLEM, text, f"move that above it or stop that server, then: {reload}")
+            if persistence.main_server(current_socket()):
+                text += "set below the load line leaves it"
+                yield Line(PROBLEM, text, f"move that above it, then: {reload}")
+            else:
+                text += "set below the load line, or another tmux server when tmuxkit loaded, "
+                text += "leaves it"
+                fix = f"move that above it or stop that server, then: {reload}"
+                yield Line(PROBLEM, text, fix)
         else:
             yield Line(PROBLEM, f"continuum's save is in status-right {count} times", reload)
 
@@ -153,10 +159,21 @@ def other_servers(ours: Path) -> list[str]:
     ]
 
 
-def servers() -> Iterator[Line]:
-    """Other tmux servers: continuum autosaves only while its server is the only one."""
+def current_socket() -> Path:
+    """The socket of the server in $TMUX, else the default server's."""
     current = os.environ.get("TMUX", "").partition(",")[0]
-    others = other_servers(Path(current) if current else socket_dir() / "default")
+    return Path(current) if current else socket_dir() / "default"
+
+
+def servers() -> Iterator[Line]:
+    """Other tmux servers: continuum autosaves only while its server is the only one, except on
+    the default socket, where tmuxkit keeps its save in status-right."""
+    ours = current_socket()
+    others = other_servers(ours)
+    if others and persistence.main_server(ours):
+        text = f"another tmux server is running ({', '.join(others)}), but tmuxkit keeps "
+        yield Line(OK, text + "continuum's autosave on the default socket")
+        return
     for name in others:
         text = f"another tmux server, {name}, is running, so continuum won't autosave"
         yield Line(PROBLEM, text, f"tmux -L {name} kill-server")
