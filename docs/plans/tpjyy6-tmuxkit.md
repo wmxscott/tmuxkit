@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | in progress · next: K10 |
+| **Status** | in progress · next: K11 |
 | **Updated** | 2026-12-06 |
 | **Tracker** | — |
 | **Related** | [design, approved 2026-12-04](../superpowers/specs/2026-12-04-tmuxkit-design.md); the pieces: [switchboard](https://github.com/wmxscott/switchboard), [hotbar](https://github.com/wmxscott/hotbar), [wkt](https://github.com/wmxscott/wkt); the user's current config in `wmxscott/dotfiles` `stow/tmux/` |
@@ -273,16 +273,16 @@ This stack is in `wmxscott/switchboard`, and `Owns` is relative to that repo. It
 | K10 | `tmuxkit selftest` | K9 |
 | K11 | README, "coming back from Herdr", and 1.0.0 | K10, P1 |
 
-- [ ] K1: package, CLI, CI
-- [ ] K2: the loader
-- [ ] K3: the keys
-- [ ] K4: the cheatsheet
-- [ ] K5: colours and the bar
-- [ ] K6: the pieces
-- [ ] K7: persistence
-- [ ] K8: setup
-- [ ] K9: doctor
-- [ ] K10: selftest
+- [x] K1: package, CLI, CI
+- [x] K2: the loader
+- [x] K3: the keys
+- [x] K4: the cheatsheet
+- [x] K5: colours and the bar
+- [x] K6: the pieces
+- [x] K7: persistence
+- [x] K8: setup
+- [x] K9: doctor
+- [x] K10: selftest
 - [ ] K11: docs and 1.0.0
 
 **K1: package, CLI, CI.**
@@ -521,3 +521,4 @@ There's no advisor tool in this session, so here is the strongest case against t
 - 2026-12-05: K8 landed as #9. Fact: tmux 3.8 loads both `~/.tmux.conf` and the XDG file (that one first), not one instead of the other; `setup` warns accordingly.
 - 2026-12-05: K9 landed as #10.
 - 2026-12-06: K6 amended: popup titles, the w/W popup folder from the sidebar, the light/dark theme hooks; switchboard tested with 1.8.0.
+- 2026-12-06: K10 landed as #12; the Linux CI job installs Homebrew's tmux so selftest really runs there.

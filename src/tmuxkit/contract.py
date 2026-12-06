@@ -34,5 +34,5 @@ PIECES = (
         "1.8.0",
     ),
     Piece("hotbar", HOTBAR, ("hotbar init", "hotbar --version"), "1.0.1"),
-    Piece("wkt", WKT, ("wkt --tmux", "wkt --version"), "2.3.0"),
+    Piece("wkt", WKT, ("wkt --tmux", "wkt --version"), "2.4.0"),
 )
