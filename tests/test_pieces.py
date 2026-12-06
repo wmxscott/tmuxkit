@@ -22,14 +22,19 @@ HOOKS = {
     ' && switchboard refresh; exit 0"',
     "session-closed[90]": 'run-shell -b "command -v switchboard >/dev/null'
     ' && switchboard refresh; exit 0"',
+    "client-light-theme[90]": 'run-shell -b "command -v switchboard >/dev/null'
+    ' && switchboard refresh; exit 0"',
+    "client-dark-theme[90]": 'run-shell -b "command -v switchboard >/dev/null'
+    ' && switchboard refresh; exit 0"',
 }
+FOLDER = "#{?#{m:*switchboard sidebar*,#{pane_start_command}},#{session_path},#{pane_current_path}}"
 PIECE_KEYS = {
-    "w": 'if-shell "command -v switchboard" { display-popup -E -d "#{pane_current_path}"'
-    ' -h "80%" -w "90%" switchboard } { choose-tree -Zs }',
+    "w": 'if-shell "command -v switchboard" { display-popup -E -T " Workspaces "'
+    f' -d "{FOLDER}" -h "80%" -w "90%" switchboard }} {{ choose-tree -Zs }}',
     "b": 'if-shell "command -v switchboard"'
     ' { run-shell "switchboard sidebar --toggle #{pane_id}" }',
-    "W": 'if-shell "command -v wkt" { display-popup -E -d "#{pane_current_path}"'
-    ' -h "75%" -w "80%" "wkt --tmux" }',
+    "W": 'if-shell "command -v wkt" { display-popup -E -T " Worktrees "'
+    f' -d "{FOLDER}" -h "75%" -w "80%" "wkt --tmux" }}',
     "t": "switch-client -T hotbar",
     "e": 'run-shell -b "tmuxkit scrollback #{pane_id} #{client_name}"',
 }
@@ -162,6 +167,23 @@ def test_missing_pieces_load_and_run_their_hooks_without_a_message(sh, client):
     client.press("C-a", "b")
     quiet(client)
     assert sh("display-message", "-p", "#{window_panes}").strip() == "1"
+
+
+@needs_tmux
+def test_the_popups_open_in_the_sessions_folder_from_the_sidebar_and_the_panes_elsewhere(
+    sh, tmp_path
+):
+    session, work = (os.path.realpath(tmp_path / name) for name in ("session", "work"))
+    for folder in (session, work):
+        os.mkdir(folder)
+    sh("new-session", "-d", "-s", "repo", "-c", session, "cat")
+
+    def opened_in(command: str) -> str:
+        pane = sh("new-window", "-P", "-F", "#{pane_id}", "-t", "repo", "-c", work, command)
+        return wait_for(lambda: sh("display-message", "-p", "-t", pane.strip(), FOLDER).strip())
+
+    assert opened_in("cat # switchboard sidebar") == session
+    assert opened_in("cat") == work
 
 
 @needs_tmux

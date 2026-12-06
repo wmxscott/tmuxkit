@@ -30,8 +30,8 @@ PIECES = (
             "switchboard refresh",
             "switchboard --version",
         ),
-        # The first that starts its sidebar through a path upgrades keep.
-        "1.7.0",
+        # The first whose open sidebar follows a theme change.
+        "1.8.0",
     ),
     Piece("hotbar", HOTBAR, ("hotbar init", "hotbar --version"), "1.0.1"),
     Piece("wkt", WKT, ("wkt --tmux", "wkt --version"), "2.3.0"),
