@@ -6,7 +6,7 @@ import argparse
 import sys
 from collections.abc import Sequence
 
-from tmuxkit import __version__, cheatsheet, doctor, loader, plugins, scrollback, starter
+from tmuxkit import __version__, cheatsheet, doctor, loader, plugins, scrollback, selftest, starter
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -58,6 +58,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         "tmux servers, and each agent's switchboard hooks. It only reads, and exits 1 if anything "
         "is a problem.",
     )
+    commands.add_parser(
+        "selftest",
+        help="check tmuxkit and the pieces' commands on a scratch tmux server",
+        description="Load tmuxkit on a throwaway tmux server, check it against tmuxkit's data, "
+        "and run the pieces' commands there. It exits 1 on any failure, and skips on tmux < 3.8.",
+    )
     args = parser.parse_args(argv)
     if args.command == "setup":
         return starter.setup()
@@ -67,6 +73,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         colour = args.colour or sys.stdout.isatty()
         sys.stdout.write(cheatsheet.render(cheatsheet.settings(), colour))
         return 0
+    if args.command == "selftest":
+        return selftest.run()
     if args.command == "doctor":
         return doctor.run()
     if args.command == "plugins":

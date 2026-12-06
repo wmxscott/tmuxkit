@@ -34,6 +34,15 @@ jobs:
         run: |
           uv run tmuxkit --version
           uv run tmuxkit --help
+      # apt's tmux is older than 3.8, so selftest would only skip. After Test, which has never
+      # run its tmux tests on Linux.
+      - name: Install tmux for selftest
+        if: runner.os == 'Linux'
+        run: |
+          /home/linuxbrew/.linuxbrew/bin/brew install tmux
+          echo /home/linuxbrew/.linuxbrew/bin >> "$GITHUB_PATH"
+      - name: Selftest
+        run: uv run tmuxkit selftest
 
   secrets:
     runs-on: ubuntu-latest
