@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | in progress · next: C1 |
+| **Status** | all phases landed · waiting on the user's checks in their own tmux (last Done-when box) |
 | **Updated** | 2026-12-06 |
 | **Tracker** | — |
 | **Related** | [design, approved 2026-12-04](../superpowers/specs/2026-12-04-tmuxkit-design.md); the pieces: [switchboard](https://github.com/wmxscott/switchboard), [hotbar](https://github.com/wmxscott/hotbar), [wkt](https://github.com/wmxscott/wkt); the user's current config in `wmxscott/dotfiles` `stow/tmux/` |
@@ -15,11 +15,11 @@ tmuxkit turns the user's hand-built tmux setup (the core config, plus switchboar
 
 ### Done when
 
-- [ ] tmuxkit 1.0.0 is released through `wmxscott/homebrew-tap`, with CI green on macOS and Linux, and installed here.
-- [ ] `wmxscott/tmuxkit` requires its CI checks (`gh-harden` re-run with the job names).
-- [ ] switchboard starts its sidebar and its fzf callbacks through a stable path, released through the tap (P1).
-- [ ] switchboard, hotbar and wkt each state the commands tmuxkit relies on as a contract in their README, and run `tmuxkit selftest` in their CI (Stack C).
-- [ ] The README, the "coming back from Herdr" page and `prefix ?` describe the same keys the code binds.
+- [x] tmuxkit 1.0.0 is released through `wmxscott/homebrew-tap`, with CI green on macOS and Linux, and installed here.
+- [x] `wmxscott/tmuxkit` requires its CI checks (`gh-harden` re-run with the job names).
+- [x] switchboard starts its sidebar and its fzf callbacks through a stable path, released through the tap (P1).
+- [x] switchboard, hotbar and wkt each state the commands tmuxkit relies on as a contract in their README, and run `tmuxkit selftest` in their CI (Stack C).
+- [x] The README, the "coming back from Herdr" page and `prefix ?` describe the same keys the code binds.
 - [ ] **In the user's real tmux, after the rollout:**
   - the dotfiles' `stow/tmux` is the starter file plus their overrides;
   - every key in the design's [Keys](../superpowers/specs/2026-12-04-tmuxkit-design.md#keys) section works;
@@ -438,9 +438,9 @@ Each phase is in its piece's own repo and changes only that repo's `README.md` a
 | C2 | hotbar: the same | C1 |
 | C3 | wkt: the same | C2 |
 
-- [ ] C1: switchboard
-- [ ] C2: hotbar
-- [ ] C3: wkt
+- [x] C1: switchboard
+- [x] C2: hotbar
+- [x] C3: wkt
 
 **C1, C2, C3: one piece's contract.**
 - A README section, "Used by tmuxkit", listing the commands from `contract.py` and stating that they change only in a major version.
@@ -463,7 +463,7 @@ The stack is in `wmxscott/dotfiles`, which commits through `git app` and `gh app
 |---|---|---|
 | R1 | dotfiles: tmuxkit in the Brewfile, and `stow/tmux` as the starter file plus overrides | K11, P1 |
 
-- [ ] R1: dotfiles
+- [x] R1: dotfiles
 
 **R1: dotfiles.**
 - `tmuxkit` in `stow/brew/.Brewfile`.
@@ -525,3 +525,5 @@ There's no advisor tool in this session, so here is the strongest case against t
 - 2026-12-06: K10 landed as #12; the Linux CI job installs Homebrew's tmux so selftest really runs there.
 - 2026-12-06: K11 landed as #13; released as tmuxkit 1.0.0.
 - 2026-12-06: K7 amended: tmuxkit keeps continuum's autosave in status-right on the default socket when continuum skips it (user).
+- 2026-12-06: C1 landed as switchboard#42, C2 as hotbar#13, C3 as wkt#23; `tmuxkit selftest` is a required check in all three (`gh-harden` re-run).
+- 2026-12-06: R1 landed as dotfiles#59: `tmux.conf` is the starter file (`@tmuxkit-resume-agents on` and the load line), `theme.conf` and `scripts/` removed. After the user's reload and a one-off cleanup of the old config's hooks and options, `tmuxkit doctor` reports no problems.
