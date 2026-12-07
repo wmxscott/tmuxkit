@@ -168,7 +168,7 @@ tmux-resurrect adds two keys of its own while `@tmuxkit-persist` is on: `prefix 
 
 tmuxkit calls each piece by name on `PATH`, never by a file path, so `brew upgrade` can't strand a running sidebar.
 
-- **[switchboard](https://github.com/wmxscott/switchboard)** groups sessions by git repo, and shows which agents (Claude Code, Codex, Pi) are working, are done, or need you. `prefix w` opens its picker, and `prefix b` a sidebar that stays open. tmuxkit adds its hooks for session changes and for the terminal's light and dark mode. Each agent needs switchboard's hook: see switchboard's README. `tmuxkit doctor` checks that each agent has it once.
+- **[switchboard](https://github.com/wmxscott/switchboard)** groups sessions by git repo, and shows which agents (Claude Code, Codex, Pi) are working, are done, or need you. `prefix w` opens its picker, and `prefix b` a sidebar that stays open. tmuxkit adds its hooks for session and window changes, and for the terminal's light and dark mode. Each agent needs switchboard's hook: see switchboard's README. `tmuxkit doctor` checks that each agent has it once.
 - **[wkt](https://github.com/wmxscott/wkt)** gives each branch its own git worktree, opened as its own tmux session. `prefix W` opens its picker. In a shell, `wkt new -b <branch> --tmux` makes one, and `wkt rm` removes it.
 - **[hotbar](https://github.com/wmxscott/hotbar)** turns the status bar into a toolbar on `prefix t`, and a letter opens that tool in a popup. tmuxkit never writes hotbar's config. Copy [`examples/hotbar.toml`](examples/hotbar.toml) to `~/.config/hotbar/config.toml` and change it to your tools.
 

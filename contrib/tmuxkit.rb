@@ -1,11 +1,11 @@
-# Draft formula for wmxscott/homebrew-tap. Fill in sha256 once v1.0.2 is tagged:
-#   curl -sL https://github.com/wmxscott/tmuxkit/archive/refs/tags/v1.0.2.tar.gz | shasum -a 256
+# Draft formula for wmxscott/homebrew-tap. Fill in sha256 once v1.0.3 is tagged:
+#   curl -sL https://github.com/wmxscott/tmuxkit/archive/refs/tags/v1.0.3.tar.gz | shasum -a 256
 class Tmuxkit < Formula
   include Language::Python::Virtualenv
 
   desc "Opinionated tmux setup for git worktrees and coding agents"
   homepage "https://github.com/wmxscott/tmuxkit"
-  url "https://github.com/wmxscott/tmuxkit/archive/refs/tags/v1.0.2.tar.gz"
+  url "https://github.com/wmxscott/tmuxkit/archive/refs/tags/v1.0.3.tar.gz"
   sha256 "0000000000000000000000000000000000000000000000000000000000000000"
   license "MIT"
   head "https://github.com/wmxscott/tmuxkit.git", branch: "main"
