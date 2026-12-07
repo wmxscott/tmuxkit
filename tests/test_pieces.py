@@ -85,16 +85,42 @@ def test_with_the_pieces_off_their_keys_are_tmuxs():
     assert bound(settings) == OFF
 
 
+PIN = "@tmuxkit-pin-sidebar"
+REFRESHED = ("run-shell", "-b", "command -v switchboard >/dev/null && switchboard refresh; exit 0")
+# Unpins only when tmuxkit's own record says it pinned.
+UNPINNED = (
+    "run-shell",
+    "-b",
+    '[ "$(tmux show-options -gqv @tmuxkit-last-pin-sidebar)" = on ]'
+    " && tmux set-option -gu @tmuxkit-last-pin-sidebar"
+    " && command -v switchboard >/dev/null && switchboard sidebar --unpin; exit 0",
+)
+
+
 def test_with_the_sidebar_on_the_hooks_are_set_and_switchboard_refreshes():
     assert list(pieces.commands(DEFAULTS)) == [
         *(("set-hook", "-g", hook, command) for hook, command in HOOKS.items()),
-        ("run-shell", "-b", "command -v switchboard >/dev/null && switchboard refresh; exit 0"),
+        REFRESHED,
+        UNPINNED,
     ]
 
 
 def test_with_the_sidebar_off_the_hooks_are_removed():
     assert list(pieces.commands({**DEFAULTS, SIDEBAR: "off"})) == [
-        ("set-hook", "-gu", hook) for hook in HOOKS
+        *(("set-hook", "-gu", hook) for hook in HOOKS),
+        UNPINNED,
+    ]
+    assert list(pieces.commands({**DEFAULTS, SIDEBAR: "off", PIN: "on"}))[-1] == UNPINNED
+
+
+def test_pinned_it_records_that_and_pins_every_window():
+    assert list(pieces.commands({**DEFAULTS, PIN: "on"}))[-2:] == [
+        ("set", "-g", "@tmuxkit-last-pin-sidebar", "on"),
+        (
+            "run-shell",
+            "-b",
+            "command -v switchboard >/dev/null && switchboard sidebar --pin; exit 0",
+        ),
     ]
 
 

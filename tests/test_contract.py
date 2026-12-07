@@ -13,7 +13,9 @@ CALL = re.compile(r"(?<!command -v )\b(switchboard|hotbar|wkt)\b((?: [-\w#:][-\w
 
 
 def rendered_calls() -> set[str]:
-    lines = loader.render(DEFAULTS).splitlines()
+    """With every switch at its default, and with the sidebar pinned, which only that calls."""
+    pinned = {**DEFAULTS, "@tmuxkit-pin-sidebar": "on"}
+    lines = [*loader.render(DEFAULTS).splitlines(), *loader.render(pinned).splitlines()]
     text = "\n".join(line for line in lines if not line.startswith("#"))
     # A resurrect process rule is "<what to match>-><command>"; only the command is a call.
     text = re.sub(r'"~?[^"]*->', '"', text)
@@ -35,6 +37,8 @@ def test_the_contract_is_the_plans():
             "switchboard seen <session>",
             "switchboard refresh",
             "switchboard --version",
+            "switchboard sidebar --pin",
+            "switchboard sidebar --unpin",
         ),
         "hotbar": ("hotbar init", "hotbar --version"),
         "wkt": ("wkt --tmux", "wkt --version"),
@@ -49,7 +53,7 @@ def test_each_piece_has_its_switch_and_a_tested_version():
     ]
     assert all(piece.switch in switches.BY_NAME for piece in contract.PIECES)
     assert {piece.name: piece.tested_with for piece in contract.PIECES} == {
-        "switchboard": "1.8.0",
+        "switchboard": "1.15.0",
         "hotbar": "1.0.1",
         "wkt": "2.4.0",
     }

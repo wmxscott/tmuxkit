@@ -47,11 +47,29 @@ def test_the_plugins_are_pinned_and_continuum_loads_after_resurrect():
     )
 
 
+HOOKS = {
+    "@resurrect-hook-pre-restore-all": "tmux set -g @switchboard-pinned off",
+    "@resurrect-hook-post-restore-all": "tmux set -g @switchboard-pinned on \\;"
+    ' run-shell -b -d 2 "switchboard sidebar --pin"',
+}
+PIN, SIDEBAR = "@tmuxkit-pin-sidebar", "@tmuxkit-sidebar"
+
+
 def test_with_persist_on_the_options_are_set_before_the_plugins_load():
     assert list(persistence.commands(DEFAULTS)) == [
         *(("set", "-g", name, value) for name, value in OPTIONS.items()),
+        *(("set", "-gu", name) for name in HOOKS),
         ("run-shell", "tmuxkit plugins"),
     ]
+
+
+def test_pinned_a_restore_holds_pinning_off_and_pins_again_once_it_is_done():
+    assert list(persistence.commands({**DEFAULTS, PIN: "on"})) == [
+        *(("set", "-g", name, value) for name, value in {**OPTIONS, **HOOKS}.items()),
+        ("run-shell", "tmuxkit plugins"),
+    ]
+    unpinned = list(persistence.commands({**DEFAULTS, PIN: "on", SIDEBAR: "off"}))
+    assert [("set", "-gu", name) for name in HOOKS] == unpinned[-3:-1]
 
 
 def test_resuming_agents_adds_claudes_rule_to_the_sidebars():
@@ -63,7 +81,7 @@ def test_with_persist_off_no_plugins_load_the_options_are_unset_and_resurrects_k
     for resume in ("on", "off"):
         settings = {**DEFAULTS, PERSIST: "off", RESUME: resume}
         assert list(persistence.commands(settings)) == [
-            *(("set", "-gu", name) for name in OPTIONS),
+            *(("set", "-gu", name) for name in {**OPTIONS, **HOOKS}),
             *(
                 (
                     "run-shell",

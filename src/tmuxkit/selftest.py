@@ -303,6 +303,25 @@ def sidebar(server: Scratch, command: str, pane: str) -> Check:
     return verdict(running and closed, text, detail)
 
 
+def pinned(server: Scratch, command: str, pane: str) -> Check:
+    """Pins the sidebar, sees one start in the pane's window, then unpins it, which closes it."""
+
+    def sidebars() -> int:
+        tags = server("list-panes", "-t", pane, "-F", "#{@switchboard-sidebar}").splitlines()
+        return sum(1 for tag in tags if tag)
+
+    failed, _ = attempt(server, command, "switchboard", "sidebar", "--pin")
+    time.sleep(1)
+    opened = sidebars() == 1
+    failed = failed or attempt(server, command, "switchboard", "sidebar", "--unpin")[0]
+    if failed:
+        return failed
+    closed = sidebars() == 0
+    detail = [f"a sidebar in the window a second later: {opened}", f"closed: {closed}"]
+    text = f"{command}: pinned a sidebar in the window, then unpinned and closed it"
+    return verdict(opened and closed, text, detail)
+
+
 def hotbar_init(server: Scratch, command: str, pane: str) -> Check:
     failed, _ = attempt(server, command, "hotbar", "init")
     if failed:
@@ -322,6 +341,8 @@ HARMLESS: dict[str, Form] = {
     "switchboard seen <session>": as_is,
     "switchboard refresh": as_is,
     "switchboard --version": as_is,
+    "switchboard sidebar --pin": pinned,
+    "switchboard sidebar --unpin": pinned,
     "hotbar init": hotbar_init,
     "hotbar --version": as_is,
     "wkt --tmux": helped,
