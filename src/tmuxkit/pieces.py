@@ -14,6 +14,7 @@ SWITCHBOARD_HOOKS = {
     "client-session-changed[90]": "switchboard seen #{q:session_name}",
     "session-created[90]": REFRESH,
     "session-closed[90]": REFRESH,
+    "session-window-changed[90]": REFRESH,
     "client-light-theme[90]": REFRESH,
     "client-dark-theme[90]": REFRESH,
 }

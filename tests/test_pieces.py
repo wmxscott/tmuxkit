@@ -22,6 +22,8 @@ HOOKS = {
     ' && switchboard refresh; exit 0"',
     "session-closed[90]": 'run-shell -b "command -v switchboard >/dev/null'
     ' && switchboard refresh; exit 0"',
+    "session-window-changed[90]": 'run-shell -b "command -v switchboard >/dev/null'
+    ' && switchboard refresh; exit 0"',
     "client-light-theme[90]": 'run-shell -b "command -v switchboard >/dev/null'
     ' && switchboard refresh; exit 0"',
     "client-dark-theme[90]": 'run-shell -b "command -v switchboard >/dev/null'
