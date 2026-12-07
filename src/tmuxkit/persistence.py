@@ -7,6 +7,8 @@ import re
 from collections.abc import Iterable
 from pathlib import Path
 
+from tmuxkit.keys import SIDEBAR
+from tmuxkit.pieces import PIN
 from tmuxkit.switches import Settings
 from tmuxkit.tmux import Command
 
@@ -44,17 +46,30 @@ def guard(settings: Settings, status_right: str, continuum: Path, socket: str) -
     return f"#({continuum}/scripts/continuum_save.sh){status_right}"
 
 
+# A restore brings back the saved sidebars, so pinning waits until it's done, and until they've
+# started; `--pin` leaves an `off` it finds alone.
+PINNED_RESTORE = (
+    ("@resurrect-hook-pre-restore-all", "tmux set -g @switchboard-pinned off"),
+    (
+        "@resurrect-hook-post-restore-all",
+        'tmux set -g @switchboard-pinned on \\; run-shell -b -d 2 "switchboard sidebar --pin"',
+    ),
+)
+
+
 def options(settings: Settings) -> list[tuple[str, str]]:
     rules = (*AGENT_RULES, SIDEBAR_RULE) if settings[RESUME_AGENTS] == "on" else (SIDEBAR_RULE,)
+    pinned = settings.get(SIDEBAR) == "on" and settings.get(PIN) == "on"
     return [
         ("@resurrect-dir", "~/.local/share/tmux/resurrect"),
         ("@resurrect-processes", " ".join(f'"{rule}"' for rule in rules)),
         ("@continuum-restore", "on"),
         ("@continuum-save-interval", "15"),
+        *(PINNED_RESTORE if pinned else ()),
     ]
 
 
-OWNED = [name for name, _ in options({RESUME_AGENTS: "off"})]
+OWNED = [name for name, _ in options({RESUME_AGENTS: "off", SIDEBAR: "on", PIN: "on"})]
 
 
 # resurrect's save and restore; tmux binds neither.
@@ -75,5 +90,7 @@ def commands(settings: Settings) -> Iterable[Command]:
         yield from (("set", "-gu", name) for name in OWNED)
         yield from (unbind_if_resurrects(key) for key in KEYS)
         return
-    yield from (("set", "-g", name, value) for name, value in options(settings))
+    chosen = options(settings)
+    yield from (("set", "-g", name, value) for name, value in chosen)
+    yield from (("set", "-gu", name) for name in OWNED if name not in dict(chosen))
     yield ("run-shell", "tmuxkit plugins")

@@ -63,6 +63,12 @@ SWITCHES = (
         "on",
         "switchboard's sidebar on prefix b, its picker on prefix w, and its hooks",
     ),
+    Switch(
+        "@tmuxkit-pin-sidebar",
+        ON_OFF,
+        "off",
+        "A switchboard sidebar in every window; prefix b hides it in one",
+    ),
     Switch("@tmuxkit-hotbar", ON_OFF, "on", "hotbar's toolbar, on prefix t"),
     Switch("@tmuxkit-wkt", ON_OFF, "on", "wkt's worktree sessions, on prefix W"),
     Switch(

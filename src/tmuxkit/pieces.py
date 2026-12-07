@@ -9,6 +9,11 @@ from tmuxkit.switches import Settings
 from tmuxkit.tmux import Command
 
 REFRESH = "switchboard refresh"
+PIN = "@tmuxkit-pin-sidebar"
+# Set while tmuxkit has pinned the sidebars, so that turning the switch off unpins only its own.
+PINNED = "@tmuxkit-last-pin-sidebar"
+PIN_COMMAND = "switchboard sidebar --pin"
+UNPIN_COMMAND = "switchboard sidebar --unpin"
 # Fixed indexes, so loading again replaces them rather than adding a copy.
 SWITCHBOARD_HOOKS = {
     "client-session-changed[90]": "switchboard seen #{q:session_name}",
@@ -29,10 +34,22 @@ def commands(settings: Settings) -> Iterable[Command]:
     if settings[SIDEBAR] != "on":
         for hook in SWITCHBOARD_HOOKS:
             yield ("set-hook", "-gu", hook)
+        yield from unpinned()
         return
     for hook, command in SWITCHBOARD_HOOKS.items():
         yield ("set-hook", "-g", hook, f'run-shell -b "{if_installed(command)}"')
     yield ("run-shell", "-b", if_installed(REFRESH))
+    if settings[PIN] == "on":
+        yield ("set", "-g", PINNED, "on")
+        yield ("run-shell", "-b", if_installed(PIN_COMMAND))
+    else:
+        yield from unpinned()
+
+
+def unpinned() -> Iterable[Command]:
+    """Unpins the sidebars, closing them all, only where tmuxkit pinned them."""
+    ours = f'[ "$(tmux show-options -gqv {PINNED})" = on ] && tmux set-option -gu {PINNED}'
+    yield ("run-shell", "-b", f"{ours} && {if_installed(UNPIN_COMMAND)}")
 
 
 def hotbar(settings: Settings) -> Iterable[Command]:

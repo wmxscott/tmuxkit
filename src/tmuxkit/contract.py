@@ -29,9 +29,11 @@ PIECES = (
             "switchboard seen <session>",
             "switchboard refresh",
             "switchboard --version",
+            "switchboard sidebar --pin",
+            "switchboard sidebar --unpin",
         ),
-        # The first whose open sidebar follows a theme change.
-        "1.8.0",
+        # The first with --pin, and whose sidebar leaves no Python behind its fzf.
+        "1.15.0",
     ),
     Piece("hotbar", HOTBAR, ("hotbar init", "hotbar --version"), "1.0.1"),
     Piece("wkt", WKT, ("wkt --tmux", "wkt --version"), "2.4.0"),

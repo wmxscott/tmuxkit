@@ -10,7 +10,7 @@ The principle, in its author's words:
 
 > My distro respects tmux and what it does, it's not about the hype, it's about how we bring a worktree and multi-agent workflow natively into tmux and tmux-ways-of-working.
 
-So tmuxkit never creates, rearranges or closes your windows and panes. It never starts an agent unless you turn on `@tmuxkit-resume-agents`. Several agents in one worktree are normal. Your config stays plain tmux.
+So tmuxkit never creates, rearranges or closes your windows and panes, unless you turn on `@tmuxkit-pin-sidebar`. It never starts an agent unless you turn on `@tmuxkit-resume-agents`. Several agents in one worktree are normal. Your config stays plain tmux.
 
 Used Herdr before? See [Coming back from Herdr](docs/coming-back-from-herdr.md).
 
@@ -53,6 +53,7 @@ The file is yours. `setup` writes it once, and nothing rewrites it after that. I
 # set -g @tmuxkit-herdr-keys on
 # set -g @tmuxkit-colours auto
 # set -g @tmuxkit-sidebar on
+# set -g @tmuxkit-pin-sidebar off
 # set -g @tmuxkit-hotbar on
 # set -g @tmuxkit-wkt on
 # set -g @tmuxkit-persist on
@@ -78,6 +79,7 @@ Switches are tmux options named `@tmuxkit-*`. Set them above the load line.
 | `@tmuxkit-herdr-keys` | `on` / `off` | `on` | Those keys do what tmux 3.8 does (see [Herdr habits](#herdr-habits)). |
 | `@tmuxkit-colours` | `auto` / `dark` / `light` / `off` | `auto` | No theme, bar formats or styles: yours, or tmux's. |
 | `@tmuxkit-sidebar` | `on` / `off` | `on` | No switchboard keys or hooks. `w` is tmux's window tree again, and `b` is unbound. |
+| `@tmuxkit-pin-sidebar` | `on` / `off` | `off` | A sidebar only where `prefix b` opens one. On, every window has a switchboard sidebar, new ones included, and `prefix b` hides it in one window. Needs `@tmuxkit-sidebar on`. |
 | `@tmuxkit-hotbar` | `on` / `off` | `on` | No toolbar. `t` is tmux's clock again. |
 | `@tmuxkit-wkt` | `on` / `off` | `on` | `W` is unbound. |
 | `@tmuxkit-persist` | `on` / `off` | `on` | No tmux-resurrect or tmux-continuum, and no autosave. |
@@ -181,6 +183,7 @@ With `@tmuxkit-persist on`, tmuxkit installs and loads two tmux plugins, pinned 
 - continuum saves every 15 minutes, to `~/.local/share/tmux/resurrect`, and restores the last save when tmux starts.
 - `tmuxkit plugins` clones them into `$TMUX_PLUGIN_DIR`, else `~/.local/share/tmux/plugins` (it follows `$XDG_DATA_HOME`). `init` runs it for you.
 - A restored switchboard sidebar starts again.
+- With `@tmuxkit-pin-sidebar on`, a restore holds pinning off while it brings the saved sidebars back, then pins again, so no restored window gets a second sidebar.
 - With `@tmuxkit-resume-agents on`, a restored Claude Code pane runs `claude --continue`. Codex and Pi aren't covered yet.
 - continuum leaves its autosave off when it sees another tmux process as it loads. On your main tmux server, the one on the default socket, tmuxkit puts it back, so a second server or a passing `tmux` command doesn't turn it off. A server started with `tmux -L <name>` keeps continuum's own rule, and `tmuxkit doctor` names any other server it finds.
 
