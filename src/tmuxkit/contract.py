@@ -32,8 +32,8 @@ PIECES = (
             "switchboard sidebar --pin",
             "switchboard sidebar --unpin",
         ),
-        # The first with --pin, and whose sidebar leaves no Python behind its fzf.
-        "1.15.0",
+        # The first whose pinned sidebars keep their place through select-layout.
+        "1.16.0",
     ),
     Piece("hotbar", HOTBAR, ("hotbar init", "hotbar --version"), "1.0.1"),
     Piece("wkt", WKT, ("wkt --tmux", "wkt --version"), "2.4.0"),

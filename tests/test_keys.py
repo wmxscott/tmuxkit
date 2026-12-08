@@ -58,6 +58,7 @@ def test_the_recorded_defaults_are_the_plans():
         ("prefix", "BTab"): floating + "switch-mode -ks",
         ("prefix", "w"): "choose-tree -Zw",
         ("prefix", "t"): "clock-mode",
+        ("prefix", "Space"): "next-layout",
     }
     assert plan == keys.TMUX_DEFAULTS
 

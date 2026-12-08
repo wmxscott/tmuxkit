@@ -160,6 +160,7 @@ Each piece's keys are on its switch.
 |---|---|---|---|
 | `w` | prefix | switchboard's picker: sessions by repo, with each agent's state | `@tmuxkit-sidebar` |
 | `b` | prefix | switchboard's sidebar; again to close it | `@tmuxkit-sidebar` |
+| `Space` | prefix | the next layout, the sidebar kept on the left | `@tmuxkit-pin-sidebar` |
 | `W` | prefix | wkt's picker: this repo's worktrees | `@tmuxkit-wkt` |
 | `t` | prefix | hotbar's toolbar; then a letter opens a tool | `@tmuxkit-hotbar` |
 | `e` | prefix | this pane's scrollback in `$EDITOR`, in a popup | — |

@@ -35,12 +35,20 @@ PIECE_KEYS = {
     f' -d "{FOLDER}" -h "80%" -w "90%" switchboard }} {{ choose-tree -Zs }}',
     "b": 'if-shell "command -v switchboard"'
     ' { run-shell "switchboard sidebar --toggle #{pane_id}" }',
+    "Space": "select-layout -n",
     "W": 'if-shell "command -v wkt" { display-popup -E -T " Worktrees "'
     f' -d "{FOLDER}" -h "75%" -w "80%" "wkt --tmux" }}',
     "t": "switch-client -T hotbar",
     "e": 'run-shell -b "tmuxkit scrollback #{pane_id} #{client_name}"',
 }
-OFF = {"w": "choose-tree -Zw", "b": None, "W": None, "t": "clock-mode", "e": PIECE_KEYS["e"]}
+OFF = {
+    "w": "choose-tree -Zw",
+    "b": None,
+    "Space": "next-layout",
+    "W": None,
+    "t": "clock-mode",
+    "e": PIECE_KEYS["e"],
+}
 
 
 def piece_bindings() -> list[keys.Binding]:
@@ -58,6 +66,7 @@ def test_the_piece_keys_are_the_users():
     assert {b.key: b.switch for b in piece_bindings()} == {
         "w": SIDEBAR,
         "b": SIDEBAR,
+        "Space": PIN,
         "W": WKT,
         "t": HOTBAR,
         "e": None,
@@ -77,7 +86,9 @@ def bound(settings) -> dict[str, str | None]:
 
 
 def test_with_the_pieces_on_tmuxkit_binds_all_but_hotbars_key():
-    assert bound(DEFAULTS) == {key: command for key, command in PIECE_KEYS.items() if key != "t"}
+    on = {key: command for key, command in PIECE_KEYS.items() if key != "t"}
+    assert bound(DEFAULTS) == {**on, "Space": "next-layout"}
+    assert bound({**DEFAULTS, PIN: "on"}) == on
 
 
 def test_with_the_pieces_off_their_keys_are_tmuxs():
@@ -167,13 +178,13 @@ def piece_keys(server) -> dict[str, str | None]:
 @needs_tmux
 def test_with_each_switch_off_its_keys_are_tmuxs_and_its_hooks_gone(server):
     server.load(starter())
-    assert piece_keys(server) == {**PIECE_KEYS, "t": "clock-mode"}
+    assert piece_keys(server) == {**PIECE_KEYS, "t": "clock-mode", "Space": "next-layout"}
     assert all(f"{hook} {command}\n" in hooks(server) for hook, command in HOOKS.items())
     server.load(starter(*(f"set -g {s} off" for s in (SIDEBAR, HOTBAR, WKT))))
     assert piece_keys(server) == OFF
     assert "[90]" not in hooks(server)
     server.load(starter(*(f"set -g {s} on" for s in (SIDEBAR, HOTBAR, WKT))))
-    assert piece_keys(server) == {**PIECE_KEYS, "t": "clock-mode"}
+    assert piece_keys(server) == {**PIECE_KEYS, "t": "clock-mode", "Space": "next-layout"}
     assert sorted(line for line in hooks(server).splitlines() if "switchboard" in line) == sorted(
         f"{hook} {command}" for hook, command in HOOKS.items()
     )
