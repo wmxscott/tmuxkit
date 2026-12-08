@@ -10,6 +10,7 @@ from tmuxkit.tmux import Command, Raw
 
 HERDR = "@tmuxkit-herdr-keys"
 SIDEBAR = "@tmuxkit-sidebar"
+PIN = "@tmuxkit-pin-sidebar"
 HOTBAR = "@tmuxkit-hotbar"
 WKT = "@tmuxkit-wkt"
 LAST_PREFIX = "@tmuxkit-last-prefix"
@@ -126,6 +127,10 @@ KEYS: tuple[Binding, ...] = (
     Binding("M-k", CLEAR, "clear the screen and scrollback", HABITS, HERDR, table="root"),
     Binding("w", PICKER, "sessions by repo, with each agent's state", PIECES, SIDEBAR),
     Binding("b", SIDEBAR_TOGGLE, "the sessions in a sidebar; again to close it", PIECES, SIDEBAR),
+    # tmux has no hook after `next-layout`, and switchboard's keeps the sidebars through this.
+    Binding(
+        "Space", "select-layout -n", "the next layout, the sidebar kept on the left", PIECES, PIN
+    ),
     Binding("W", WORKTREES, "this repo's worktrees", PIECES, WKT),
     Binding("t", "switch-client -T hotbar", "the toolbar", PIECES, HOTBAR),
     Binding(
@@ -152,6 +157,7 @@ TMUX_DEFAULTS = {
     ("prefix", "BTab"): FLOATING + "switch-mode -ks",
     ("prefix", "w"): "choose-tree -Zw",
     ("prefix", "t"): "clock-mode",
+    ("prefix", "Space"): "next-layout",
 }
 
 
