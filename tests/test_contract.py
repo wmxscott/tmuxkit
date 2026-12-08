@@ -53,7 +53,7 @@ def test_each_piece_has_its_switch_and_a_tested_version():
     ]
     assert all(piece.switch in switches.BY_NAME for piece in contract.PIECES)
     assert {piece.name: piece.tested_with for piece in contract.PIECES} == {
-        "switchboard": "1.16.0",
+        "switchboard": "1.17.0",
         "hotbar": "1.0.1",
         "wkt": "2.4.0",
     }

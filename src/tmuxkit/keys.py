@@ -10,7 +10,6 @@ from tmuxkit.tmux import Command, Raw
 
 HERDR = "@tmuxkit-herdr-keys"
 SIDEBAR = "@tmuxkit-sidebar"
-PIN = "@tmuxkit-pin-sidebar"
 HOTBAR = "@tmuxkit-hotbar"
 WKT = "@tmuxkit-wkt"
 LAST_PREFIX = "@tmuxkit-last-prefix"
@@ -129,7 +128,11 @@ KEYS: tuple[Binding, ...] = (
     Binding("b", SIDEBAR_TOGGLE, "the sessions in a sidebar; again to close it", PIECES, SIDEBAR),
     # tmux has no hook after `next-layout`, and switchboard's keeps the sidebars through this.
     Binding(
-        "Space", "select-layout -n", "the next layout, the sidebar kept on the left", PIECES, PIN
+        "Space",
+        "select-layout -n",
+        "the next layout, the sidebar kept on the left",
+        PIECES,
+        SIDEBAR,
     ),
     Binding("W", WORKTREES, "this repo's worktrees", PIECES, WKT),
     Binding("t", "switch-client -T hotbar", "the toolbar", PIECES, HOTBAR),
