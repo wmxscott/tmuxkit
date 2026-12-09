@@ -36,5 +36,6 @@ PIECES = (
         "1.17.2",
     ),
     Piece("hotbar", HOTBAR, ("hotbar init", "hotbar --version"), "1.0.1"),
-    Piece("wkt", WKT, ("wkt --tmux", "wkt --version"), "2.4.0"),
+    # The first whose picker renames a worktree with Ctrl-R.
+    Piece("wkt", WKT, ("wkt --tmux", "wkt --version"), "2.5.0"),
 )
