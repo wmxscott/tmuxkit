@@ -112,11 +112,11 @@ def test_an_unreadable_version_is_a_problem(bin):
 
 
 def test_each_piece_is_checked_against_the_version_tmuxkit_is_tested_with(bin):
-    fake(bin, "switchboard", "switchboard 1.17.2")
+    fake(bin, "switchboard", "switchboard 1.18.0")
     fake(bin, "hotbar", "hotbar 1.0.0")
     settings, _ = switches.resolve({})
     assert list(doctor.pieces(settings)) == [
-        Line(OK, "switchboard 1.17.2"),
+        Line(OK, "switchboard 1.18.0"),
         Line(PROBLEM, "hotbar 1.0.0 is older than 1.0.1", "brew upgrade wmxscott/tap/hotbar"),
         Line(PROBLEM, "wkt isn't on PATH", "brew install wmxscott/tap/wkt"),
     ]
