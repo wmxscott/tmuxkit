@@ -32,8 +32,8 @@ PIECES = (
             "switchboard sidebar --pin",
             "switchboard sidebar --unpin",
         ),
-        # The first with vim counts, Ctrl-D/Ctrl-U jumps, gg and Alt-j/Alt-k in its lists.
-        "1.18.0",
+        # The first whose pinned sidebar in a new worktree's session opens 32 columns wide.
+        "1.18.1",
     ),
     Piece("hotbar", HOTBAR, ("hotbar init", "hotbar --version"), "1.0.1"),
     # The first whose picker renames a worktree with Ctrl-R.
