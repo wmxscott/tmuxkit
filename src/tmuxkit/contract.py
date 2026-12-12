@@ -32,8 +32,8 @@ PIECES = (
             "switchboard sidebar --pin",
             "switchboard sidebar --unpin",
         ),
-        # The first whose pinned sidebar in a new worktree's session opens 32 columns wide.
-        "1.18.1",
+        # The first that shares folds between the picker and every sidebar.
+        "1.19.0",
     ),
     Piece("hotbar", HOTBAR, ("hotbar init", "hotbar --version"), "1.0.1"),
     # The first whose picker renames a worktree with Ctrl-R.
