@@ -19,13 +19,14 @@ from tmuxkit import colours, loader, persistence, pieces, plugins
 
 PERSIST, RESUME = "@tmuxkit-persist", "@tmuxkit-resume-agents"
 NAMES = ("tmux-resurrect", "tmux-continuum")
+SIDEBAR = '"~switchboard sidebar->switchboard sidebar" "~switchboard __listen->switchboard sidebar"'
 OPTIONS = {
     "@resurrect-dir": "~/.local/share/tmux/resurrect",
-    "@resurrect-processes": '"~switchboard sidebar->switchboard sidebar"',
+    "@resurrect-processes": SIDEBAR,
     "@continuum-restore": "on",
     "@continuum-save-interval": "15",
 }
-WITH_AGENTS = '"claude->claude --continue" "~switchboard sidebar->switchboard sidebar"'
+WITH_AGENTS = f'"claude->claude --continue" {SIDEBAR}'
 SAVE = "#(/x/tmux-continuum/scripts/continuum_save.sh)"
 MAIN = "/tmp/tmux-501/default"
 NAMED = "/tmp/tmux-501/tmuxkit-test-x"

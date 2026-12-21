@@ -32,8 +32,8 @@ PIECES = (
             "switchboard sidebar --pin",
             "switchboard sidebar --unpin",
         ),
-        # The first that shares folds between the picker and every sidebar.
-        "1.19.0",
+        # The first that groups a restored session by its panes' worktrees.
+        "1.19.1",
     ),
     Piece("hotbar", HOTBAR, ("hotbar init", "hotbar --version"), "1.0.1"),
     # The first whose picker renames a worktree with Ctrl-R.

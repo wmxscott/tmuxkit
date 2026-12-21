@@ -16,7 +16,12 @@ PERSIST = "@tmuxkit-persist"
 RESUME_AGENTS = "@tmuxkit-resume-agents"
 # In load order: continuum needs resurrect's scripts.
 PLUGINS = (("tmux-plugins/tmux-resurrect", "v4.0.0"), ("tmux-plugins/tmux-continuum", "v3.1.0"))
-SIDEBAR_RULE = "~switchboard sidebar->switchboard sidebar"
+# A sidebar runs as `switchboard sidebar` until it has drawn, then as the fzf it becomes, whose
+# start binding runs `switchboard __listen`.
+SIDEBAR_RULES = (
+    "~switchboard sidebar->switchboard sidebar",
+    "~switchboard __listen->switchboard sidebar",
+)
 AGENT_RULES = ("claude->claude --continue",)
 # continuum saves each time tmux draws this, which it puts in front of status-right.
 SAVE = re.compile(r"#\([^)]*/continuum_save\.sh\)")
@@ -58,7 +63,7 @@ PINNED_RESTORE = (
 
 
 def options(settings: Settings) -> list[tuple[str, str]]:
-    rules = (*AGENT_RULES, SIDEBAR_RULE) if settings[RESUME_AGENTS] == "on" else (SIDEBAR_RULE,)
+    rules = (*AGENT_RULES, *SIDEBAR_RULES) if settings[RESUME_AGENTS] == "on" else SIDEBAR_RULES
     pinned = settings.get(SIDEBAR) == "on" and settings.get(PIN) == "on"
     return [
         ("@resurrect-dir", "~/.local/share/tmux/resurrect"),
