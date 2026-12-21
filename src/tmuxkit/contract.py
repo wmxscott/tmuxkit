@@ -32,8 +32,8 @@ PIECES = (
             "switchboard sidebar --pin",
             "switchboard sidebar --unpin",
         ),
-        # The first that groups a restored session by its panes' worktrees.
-        "1.19.1",
+        # The first whose new sessions' sidebars start with the cursor on their own row.
+        "1.19.2",
     ),
     Piece("hotbar", HOTBAR, ("hotbar init", "hotbar --version"), "1.0.1"),
     # The first whose picker renames a worktree with Ctrl-R.
