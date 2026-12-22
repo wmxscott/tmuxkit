@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/wmxscott/tmuxkit/actions/workflows/ci.yml/badge.svg)](https://github.com/wmxscott/tmuxkit/actions/workflows/ci.yml)
 
+[![A demo: Claude Code, Codex and Pi run in tmux sessions, and the sidebar and status bar show which one needs you](docs/demo.gif)](docs/demo.mp4)
+
 An opinionated tmux setup for git worktrees and coding agents. It's almost like LazyVim for tmux: strong defaults, everything overridable from one small file, and updates through the package manager.
 
 One install brings tmux, fzf and three small tools: [switchboard](https://github.com/wmxscott/switchboard) (a session picker and sidebar that show each agent's state), [wkt](https://github.com/wmxscott/wkt) (one git worktree per tmux session) and [hotbar](https://github.com/wmxscott/hotbar) (a toolbar in the status bar). tmuxkit wires them into tmux with vim-style keys, a few Herdr habits, a Catppuccin bar, and sessions that come back after a restart.
