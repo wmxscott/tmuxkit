@@ -10,7 +10,7 @@ One install brings tmux, fzf and three small tools: [switchboard](https://github
 
 The principle, in its author's words:
 
-> My distro respects tmux and what it does, it's not about the hype, it's about how we bring a worktree and multi-agent workflow natively into tmux and tmux-ways-of-working.
+> I didn't want to replace tmux. I wanted worktrees and multiple agents to work the way tmux already does.
 
 So tmuxkit never creates, rearranges or closes your windows and panes, unless you turn on `@tmuxkit-pin-sidebar`. It never starts an agent unless you turn on `@tmuxkit-resume-agents`. Several agents in one worktree are normal. Your config stays plain tmux.
 
