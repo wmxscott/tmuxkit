@@ -2,13 +2,15 @@
 
 [![CI](https://github.com/wmxscott/tmuxkit/actions/workflows/ci.yml/badge.svg)](https://github.com/wmxscott/tmuxkit/actions/workflows/ci.yml)
 
+[![A demo: Claude Code, Codex and Pi run in tmux sessions, and the sidebar and status bar show which one needs you](docs/demo.gif)](docs/demo.mp4)
+
 An opinionated tmux setup for git worktrees and coding agents. It's almost like LazyVim for tmux: strong defaults, everything overridable from one small file, and updates through the package manager.
 
 One install brings tmux, fzf and three small tools: [switchboard](https://github.com/wmxscott/switchboard) (a session picker and sidebar that show each agent's state), [wkt](https://github.com/wmxscott/wkt) (one git worktree per tmux session) and [hotbar](https://github.com/wmxscott/hotbar) (a toolbar in the status bar). tmuxkit wires them into tmux with vim-style keys, a few Herdr habits, a Catppuccin bar, and sessions that come back after a restart.
 
 The principle, in its author's words:
 
-> My distro respects tmux and what it does, it's not about the hype, it's about how we bring a worktree and multi-agent workflow natively into tmux and tmux-ways-of-working.
+> I didn't want to replace tmux. I wanted worktrees and multiple agents to work the way tmux already does.
 
 So tmuxkit never creates, rearranges or closes your windows and panes, unless you turn on `@tmuxkit-pin-sidebar`. It never starts an agent unless you turn on `@tmuxkit-resume-agents`. Several agents in one worktree are normal. Your config stays plain tmux.
 
